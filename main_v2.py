@@ -129,7 +129,7 @@ def vision(data: VisionRequest, request: Request):
     if not match:
         raise HTTPException(status_code=400, detail="Use a PNG, JPEG, WEBP, or GIF data URL.")
     try:
-        raw = base64.b64decode(match.group(2), validate=True)
+        encoded_image = re.sub(r"\\s+", "", match.group(2))\n        raw = base64.b64decode(encoded_image, validate=True)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail="The image data is invalid.") from exc
     if not raw or len(raw) > settings.max_image_bytes:
