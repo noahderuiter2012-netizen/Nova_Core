@@ -30,7 +30,7 @@ jobs:
         env:
           NOVA_NEWS_CRON_KEY: ${{ secrets.NOVA_NEWS_CRON_KEY }}
         run: |
-          curl --fail-with-body --silent --show-error \
+          curl --fail-with-body --silent --show-error --retry 5 --retry-delay 15 --retry-max-time 240 --max-time 300 \
             --request POST \
             --header "X-Nova-News-Key: $NOVA_NEWS_CRON_KEY" \
             https://novacore-lnlf.onrender.com/news/run
