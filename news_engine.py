@@ -172,26 +172,26 @@ def generate_global_news_briefing(client, model, previous_briefing=None):
         raise RuntimeError("The news editor returned an empty response.")
 
     def _field(block, name):
-        match = re.search(r"^" + re.escape(name) + r"\\s*:\\s*(.*)$", block, re.IGNORECASE | re.MULTILINE)
+        match = re.search(r"^" + re.escape(name) + r"\s*:\s*(.*)$", block, re.IGNORECASE | re.MULTILINE)
         return match.group(1).strip() if match else ""
 
     stories_data = []
-    for block in re.findall(r"STORY_START\\s*(.*?)\\s*STORY_END", raw, re.IGNORECASE | re.DOTALL)[:6]:
+    for block in re.findall(r"STORY_START\s*(.*?)\s*STORY_END", raw, re.IGNORECASE | re.DOTALL)[:6]:
         stories_data.append({
             "headline": _field(block, "HEADLINE"),
             "what_happened": _field(block, "WHAT_HAPPENED"),
             "why_it_matters": _field(block, "WHY_IT_MATTERS"),
             "when": _field(block, "WHEN"),
-            "source_ids": [int(x) for x in re.findall(r"\\d+", _field(block, "SOURCE_IDS"))],
+            "source_ids": [int(x) for x in re.findall(r"\d+", _field(block, "SOURCE_IDS"))],
             "priority": _field(block, "PRIORITY").lower(),
             "status": _field(block, "STATUS").lower()
         })
 
     unconfirmed_data = []
-    for block in re.findall(r"UNCONFIRMED_START\\s*(.*?)\\s*UNCONFIRMED_END", raw, re.IGNORECASE | re.DOTALL)[:4]:
+    for block in re.findall(r"UNCONFIRMED_START\s*(.*?)\s*UNCONFIRMED_END", raw, re.IGNORECASE | re.DOTALL)[:4]:
         unconfirmed_data.append({
             "claim": _field(block, "CLAIM"),
-            "source_ids": [int(x) for x in re.findall(r"\\d+", _field(block, "SOURCE_IDS"))]
+            "source_ids": [int(x) for x in re.findall(r"\d+", _field(block, "SOURCE_IDS"))]
         })
     data = {"stories": stories_data, "unconfirmed": unconfirmed_data}
     if not stories_data and not unconfirmed_data and "NO_MAJOR_STORIES" not in raw.upper():
