@@ -204,6 +204,8 @@ const removePhoto =
 const orbArea =
     document.getElementById("orbArea");
 
+const newsButton = document.getElementById("newsButton");
+
 
 let selectedMedia = null;
 
@@ -951,11 +953,6 @@ if (SpeechRecognition) {
 
 console.log("Nova interface ready");
 
-</script>
-
-</body>
-</html>
-
 
 
 /* =========================
@@ -986,3 +983,8 @@ async function loadLatestNewsBriefing(showUnavailable = false) {
 
 newsButton?.addEventListener("click", () => loadLatestNewsBriefing(true));
 loadLatestNewsBriefing(false);
+</script>
+
+</body>
+</html>
+
