@@ -968,7 +968,7 @@ async function loadLatestNewsBriefing(showUnavailable = false, forceRefresh = fa
         const response = await fetch(forceRefresh ? "/news/refresh" : "/news/latest", { method: forceRefresh ? "POST" : "GET" });
         const data = await readApiResponse(response);
         if (!response.ok) throw new Error(data.detail || "Briefing unavailable.");
-        if (data.available && data.markdown) {
+        if (data.available && data.markdown && (forceRefresh || data.story_count > 0 || data.unconfirmed_count > 0)) {
             addMessage(data.markdown, "nova");
         } else if (showUnavailable) {
             addMessage("I have not generated the first global news briefing yet. The scheduled check is set for around 06:00 Netherlands time.", "nova");
