@@ -2326,6 +2326,11 @@ def nova_service_worker():
     )
 
 
+@app.get("/nova-icon.svg")
+def nova_icon():
+    return Response(content='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="48" fill="#0b0a08"/><circle cx="96" cy="96" r="52" fill="#b68d54"/><circle cx="96" cy="96" r="39" fill="#6a5232"/><circle cx="82" cy="78" r="19" fill="#fff3d8" opacity=".8"/><circle cx="96" cy="96" r="62" fill="none" stroke="#e4cfaa" stroke-width="2" opacity=".65"/></svg>', media_type="image/svg+xml")
+
+
 @app.get("/manifest.webmanifest")
 def nova_manifest():
     return Response(
@@ -2336,7 +2341,7 @@ def nova_manifest():
             "display": "standalone",
             "background_color": "#0b0a08",
             "theme_color": "#0b0a08",
-            "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}]
+            "icons": [{"src": "/nova-icon.svg", "sizes": "any", "type": "image/svg+xml"}]
         }),
         media_type="application/manifest+json"
     )
