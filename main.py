@@ -1665,8 +1665,21 @@ def chat_stream(data: ChatMessage, request: Request):
     if not message:
         raise HTTPException(status_code=400, detail="Message cannot be empty.")
 
-    # This route handles ordinary conversation. Existing /chat remains
-    # responsible for structured actions, timers and programming proposals.
+    # Preserve the existing structured workflows. They are executed by the
+    # established /chat route, then returned through the same stream format.
+    if is_programming_request(message) or nova_plan(message)["type"] != "chat":
+        result = chat(data, request)
+        action_reply = result.get("reply", "The request was processed.")
+        def action_event_stream():
+            yield "data: " + json.dumps({"token": action_reply}) + "\\n\\n"
+            yield "data: " + json.dumps({"done": True}) + "\\n\\n"
+        return StreamingResponse(
+            action_event_stream(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+        )
+
+    # Ordinary conversation uses token streaming for faster perceived response.
     memories = get_noah_memory()
     memory_text = "\n".join(
         f"- {item.get('memory_key', '')}: {item.get('memory_value', '')}"
