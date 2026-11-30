@@ -3,13 +3,18 @@ import re
 import time
 import secrets
 import uuid
+import base64
+import hashlib
 
 from fastapi import FastAPI, Request, HTTPException
-from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse, Response
 import json
 from pydantic import BaseModel
 from openai import OpenAI
 from supabase import create_client, Client
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from pywebpush import webpush, WebPushException
 from news_engine import generate_global_news_briefing
 
 
@@ -103,6 +108,10 @@ class AuthRequest(BaseModel):
 
 class ConfirmationRequest(BaseModel):
     confirmation_id: str
+
+
+class PushSubscriptionRequest(BaseModel):
+    subscription: dict
 
 
 # ============================================================
@@ -2110,6 +2119,229 @@ app.include_router(
 )
 
 
+
+# ============================================================
+# WEB PUSH NOTIFICATIONS
+# ============================================================
+
+_vapid_cache = None
+_P256_ORDER = int("FFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551", 16)
+
+
+def _b64url(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def _vapid_config():
+    global _vapid_cache
+    if _vapid_cache:
+        return _vapid_cache
+    seed = os.getenv("NOVA_VAPID_SEED")
+    if not seed:
+        raise RuntimeError("NOVA_VAPID_SEED is not configured.")
+    scalar = int.from_bytes(hashlib.sha256(seed.encode("utf-8")).digest(), "big")
+    scalar = (scalar % (_P256_ORDER - 1)) + 1
+    private_key = ec.derive_private_key(scalar, ec.SECP256R1())
+    private_pem = private_key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption()
+    ).decode("utf-8")
+    public_bytes = private_key.public_key().public_bytes(
+        serialization.Encoding.X962,
+        serialization.PublicFormat.UncompressedPoint
+    )
+    _vapid_cache = {
+        "private": private_pem,
+        "public": _b64url(public_bytes),
+        "subject": os.getenv("NOVA_VAPID_SUBJECT", "https://novacore-lnlf.onrender.com")
+    }
+    return _vapid_cache
+
+
+def _send_push_payload(payload: dict):
+    if not supabase:
+        print("Push notification skipped: Supabase is not configured.")
+        return {"sent": 0, "failed": 0}
+    try:
+        vapid = _vapid_config()
+        rows = (
+            supabase.table("nova_push_subscriptions")
+            .select("endpoint,subscription")
+            .eq("user_id", "noah")
+            .execute()
+        ).data or []
+    except Exception as error:
+        print("Push subscription lookup error:", type(error).__name__, str(error))
+        return {"sent": 0, "failed": 0}
+
+    sent = 0
+    failed = 0
+    for row in rows:
+        endpoint = row.get("endpoint")
+        subscription = row.get("subscription")
+        if not endpoint or not isinstance(subscription, dict):
+            continue
+        try:
+            webpush(
+                subscription_info=subscription,
+                data=json.dumps(payload, ensure_ascii=False),
+                vapid_private_key=vapid["private"],
+                vapid_claims={"sub": vapid["subject"]},
+                ttl=3600
+            )
+            sent += 1
+        except WebPushException as error:
+            failed += 1
+            status = getattr(getattr(error, "response", None), "status_code", None)
+            print("Web push delivery error:", status, str(error)[:240])
+            if status in (404, 410):
+                try:
+                    supabase.table("nova_push_subscriptions").delete().eq("endpoint", endpoint).execute()
+                except Exception:
+                    pass
+        except Exception as error:
+            failed += 1
+            print("Web push error:", type(error).__name__, str(error)[:240])
+    return {"sent": sent, "failed": failed}
+
+
+def _notify_news_if_significant(briefing: dict):
+    story_count = int(briefing.get("story_count") or 0)
+    unconfirmed_count = int(briefing.get("unconfirmed_count") or 0)
+    if story_count <= 0 and unconfirmed_count <= 0:
+        return {"sent": 0, "failed": 0}
+    headlines = [
+        item.get("headline", "").strip()
+        for item in (briefing.get("stories") or [])[:2]
+        if isinstance(item, dict) and item.get("headline")
+    ]
+    if headlines:
+        body = " • ".join(headlines)
+    else:
+        body = "A major report remains unconfirmed. Open Nova for details."
+    return _send_push_payload({
+        "title": "Nova — Global News Alert",
+        "body": body[:220],
+        "url": "/",
+        "tag": "nova-global-news",
+        "timestamp": int(time.time())
+    })
+
+
+@app.get("/notifications/public-key")
+def notifications_public_key(request: Request):
+    require_access(request)
+    return {"public_key": _vapid_config()["public"]}
+
+
+@app.get("/notifications/status")
+def notifications_status(request: Request):
+    require_access(request)
+    if not supabase:
+        return {"enabled": False, "available": False, "reason": "database_unavailable"}
+    try:
+        rows = (
+            supabase.table("nova_push_subscriptions")
+            .select("endpoint")
+            .eq("user_id", "noah")
+            .execute()
+        ).data or []
+        return {"enabled": bool(rows), "available": True, "devices": len(rows)}
+    except Exception as error:
+        print("Notification status error:", type(error).__name__, str(error))
+        return {"enabled": False, "available": False, "reason": "subscription_storage_unavailable"}
+
+
+@app.post("/notifications/subscribe")
+def notifications_subscribe(data: PushSubscriptionRequest, request: Request):
+    require_access(request)
+    subscription = data.subscription
+    endpoint = subscription.get("endpoint")
+    keys = subscription.get("keys") or {}
+    if not isinstance(endpoint, str) or not endpoint.startswith("https://"):
+        raise HTTPException(status_code=400, detail="Invalid push endpoint.")
+    if not keys.get("p256dh") or not keys.get("auth"):
+        raise HTTPException(status_code=400, detail="Push subscription keys are missing.")
+    if not supabase:
+        raise HTTPException(status_code=503, detail="Nova's subscription database is unavailable.")
+    try:
+        supabase.table("nova_push_subscriptions").upsert({
+            "user_id": "noah",
+            "endpoint": endpoint,
+            "subscription": subscription,
+            "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        }, on_conflict="endpoint").execute()
+        _send_push_payload({
+            "title": "Nova notifications enabled",
+            "body": "This device is ready to receive important global news alerts.",
+            "url": "/",
+            "tag": "nova-notifications-enabled"
+        })
+        return {"success": True}
+    except Exception as error:
+        print("Notification subscription error:", type(error).__name__, str(error))
+        raise HTTPException(status_code=503, detail="Nova could not save this device's notification subscription.")
+
+
+@app.post("/notifications/unsubscribe")
+def notifications_unsubscribe(data: PushSubscriptionRequest, request: Request):
+    require_access(request)
+    endpoint = data.subscription.get("endpoint")
+    if not isinstance(endpoint, str):
+        raise HTTPException(status_code=400, detail="Invalid push endpoint.")
+    if not supabase:
+        raise HTTPException(status_code=503, detail="Nova's subscription database is unavailable.")
+    try:
+        supabase.table("nova_push_subscriptions").delete().eq("endpoint", endpoint).eq("user_id", "noah").execute()
+        return {"success": True}
+    except Exception as error:
+        print("Notification unsubscribe error:", type(error).__name__, str(error))
+        raise HTTPException(status_code=503, detail="Nova could not remove this device's notification subscription.")
+
+
+@app.get("/service-worker.js")
+def nova_service_worker():
+    source = (
+        "self.addEventListener('push', event => {"
+        "let data = {}; try { data = event.data ? event.data.json() : {}; } catch (_) {}"
+        "const title = data.title || 'Nova';"
+        "const options = { body: data.body || 'You have a new update.', icon: '/icon-192.png', "
+        "badge: '/icon-192.png', tag: data.tag || 'nova-update', data: { url: data.url || '/' }, "
+        "renotify: false };"
+        "event.waitUntil(self.registration.showNotification(title, options));"
+        "});"
+        "self.addEventListener('notificationclick', event => {"
+        "event.notification.close();"
+        "const target = new URL((event.notification.data && event.notification.data.url) || '/', self.location.origin).href;"
+        "event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {"
+        "for (const client of list) { if (client.url.startsWith(self.location.origin) && 'focus' in client) {"
+        "client.navigate(target); return client.focus(); } } return clients.openWindow(target); }));"
+        "});"
+    )
+    return Response(
+        content=source,
+        media_type="application/javascript",
+        headers={"Service-Worker-Allowed": "/", "Cache-Control": "no-cache"}
+    )
+
+
+@app.get("/manifest.webmanifest")
+def nova_manifest():
+    return Response(
+        content=json.dumps({
+            "name": "Nova — Private Intelligence",
+            "short_name": "Nova",
+            "start_url": "/",
+            "display": "standalone",
+            "background_color": "#0b0a08",
+            "theme_color": "#0b0a08",
+            "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}]
+        }),
+        media_type="application/manifest+json"
+    )
+
+
 # ============================================================
 # GLOBAL NEWS BRIEFING
 # ============================================================
@@ -2157,6 +2389,8 @@ def _generate_and_store_news():
         "latest_news_briefing",
         json.dumps(briefing, ensure_ascii=False)
     )
+    push_result = _notify_news_if_significant(briefing)
+    print("News push delivery:", push_result)
     if not latest_news_persisted:
         print("News briefing generated, but persistent Supabase storage is unavailable.")
     return briefing
