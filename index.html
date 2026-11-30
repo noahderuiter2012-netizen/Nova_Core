@@ -131,11 +131,13 @@
             display: block;
         }
 
-        .preview img {
+        .preview img,
+        .preview video {
             width: 110px;
             height: 80px;
             object-fit: cover;
             border-radius: 10px;
+            background: #020712;
         }
 
         #removePhoto {
@@ -197,8 +199,7 @@
         #photoInput {
             display: none;
         }
-    </style>
-</head>
+    </style></head>
 
 <body>
 
@@ -220,6 +221,7 @@
         <div id="photoPreview" class="preview">
 
             <img id="previewImage">
+            <video id="previewVideo" controls muted playsinline hidden></video>
 
             <button
                 id="removePhoto"
@@ -242,7 +244,7 @@
             <input
                 id="photoInput"
                 type="file"
-                accept="image/*"
+                accept="image/*,video/*"
             >
 
             <button
@@ -301,6 +303,9 @@ const photoPreview =
 const previewImage =
     document.getElementById("previewImage");
 
+const previewVideo =
+    document.getElementById("previewVideo");
+
 const removePhoto =
     document.getElementById("removePhoto");
 
@@ -308,7 +313,7 @@ const orbArea =
     document.getElementById("orbArea");
 
 
-let selectedPhoto = null;
+let selectedMedia = null;
 
 
 /* =========================
@@ -397,8 +402,7 @@ function addProgrammingProposal(programming) {
 
             approve.textContent = "Saved";
             approve.disabled = true;
-        } catch (error) {
-            details.textContent =
+        } catch (error) {            details.textContent =
                 "The file was not confirmed as saved: " +
                 error.message;
 
@@ -412,6 +416,79 @@ function addProgrammingProposal(programming) {
     chat.scrollTop = chat.scrollHeight;
 }
     
+
+
+/* =========================
+   VISUAL MEDIA HELPERS
+========================= */
+
+function readFileAsDataURL(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Could not read the selected file."));
+        reader.readAsDataURL(file);
+    });
+}
+
+async function extractVideoFrames(file, maxFrames = 5) {
+    const objectUrl = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.muted = true;
+    video.playsInline = true;
+    video.src = objectUrl;
+
+    try {
+        await new Promise((resolve, reject) => {
+            video.onloadedmetadata = resolve;
+            video.onerror = () => reject(new Error("This video format could not be opened by your browser."));
+            video.load();
+        });
+
+        if (!Number.isFinite(video.duration) || video.duration <= 0) {
+            throw new Error("The video duration could not be determined.");
+        }
+
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Video frame capture is not supported.");
+
+        const count = Math.min(maxFrames, Math.max(1, Math.ceil(video.duration / 8)));
+        const frames = [];
+
+        for (let index = 0; index < count; index++) {
+            const timestampSeconds = count === 1
+                ? 0
+                : (video.duration * index) / (count - 1);
+
+            await new Promise((resolve, reject) => {
+                video.onseeked = resolve;
+                video.onerror = () => reject(new Error("Could not read a video frame."));
+                video.currentTime = Math.min(timestampSeconds, Math.max(0, video.duration - 0.05));
+            });
+
+            const scale = Math.min(1, 768 / video.videoWidth);
+            canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+            canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const minutes = Math.floor(timestampSeconds / 60);
+            const seconds = Math.floor(timestampSeconds % 60);
+            frames.push({
+                timestamp: minutes + ":" + String(seconds).padStart(2, "0"),
+                image: canvas.toDataURL("image/jpeg", 0.78)
+            });
+        }
+
+        return frames;
+    } finally {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        URL.revokeObjectURL(objectUrl);
+    }
+}
 
 
 /* =========================
@@ -456,10 +533,22 @@ photoInput.onchange = function() {
 
     console.log("Photo selected");
 
-    selectedPhoto = file;
+    selectedMedia = file;
+    const mediaUrl = URL.createObjectURL(file);
 
-    previewImage.src =
-        URL.createObjectURL(file);
+    if (file.type.startsWith("video/")) {
+        previewImage.hidden = true;
+        previewVideo.hidden = false;
+        previewVideo.src = mediaUrl;
+        previewVideo.load();
+    } else {
+        previewVideo.pause();
+        previewVideo.removeAttribute("src");
+        previewVideo.load();
+        previewVideo.hidden = true;
+        previewImage.hidden = false;
+        previewImage.src = mediaUrl;
+    }
 
     photoPreview.classList.add("show");
 
@@ -472,11 +561,16 @@ photoInput.onchange = function() {
 
 removePhoto.onclick = function() {
 
-    selectedPhoto = null;
+    selectedMedia = null;
 
     photoInput.value = "";
 
     previewImage.src = "";
+    previewVideo.pause();
+    previewVideo.removeAttribute("src");
+    previewVideo.load();
+    previewVideo.hidden = true;
+    previewImage.hidden = false;
 
     photoPreview.classList.remove("show");
 
@@ -495,7 +589,7 @@ async function sendMessage() {
     const text =
         input.value.trim();
 
-    if (!text && !selectedPhoto) {
+    if (!text && !selectedMedia) {
         return;
     }
 
@@ -509,7 +603,7 @@ async function sendMessage() {
     } else {
 
         addMessage(
-            "📷 Image",
+            selectedMedia?.type?.startsWith("video/") ? "🎬 Video" : "📷 Image",
             "user"
         );
 
@@ -523,97 +617,86 @@ async function sendMessage() {
     try {
 
         /* =====================
-           VISION
+           IMAGE AND VIDEO VISION
         ===================== */
 
-        if (selectedPhoto) {
+        if (selectedMedia) {
+            try {
+                if (selectedMedia.type.startsWith("video/")) {
+                    const frames = await extractVideoFrames(selectedMedia, 5);
+                    const observations = [];
 
-            const reader =
-                new FileReader();
+                    for (let index = 0; index < frames.length; index++) {
+                        const frame = frames[index];
+                        const response = await fetch("/vision", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                message:
+                                    "Analyze this video frame (" +
+                                    (index + 1) + " of " + frames.length +
+                                    ", timestamp " + frame.timestamp + "). " +
+                                    (text || "Describe what is visible. Focus on people, objects, actions, scene changes and readable text.") +
+                                    " Treat this as one frame in a video, not a standalone photograph.",
+                                image: frame.image
+                            })
+                        });
 
-            reader.onload = async function() {
-
-                try {
-
-                    const response =
-                        await fetch(
-                            "/vision",
-                            {
-                                method: "POST",
-
-                                headers: {
-                                    "Content-Type":
-                                        "application/json"
-                                },
-
-                                body:
-                                    JSON.stringify({
-                                        message:
-                                            text ||
-                                            "Describe this image.",
-
-                                        image:
-                                            reader.result
-                                    })
-                            }
-                        );
-
-
-                    const data =
-                        await response.json();
-
-
-                    if (!response.ok) {
-
-                        throw new Error(
-                            data.detail ||
-                            "Vision request failed."
-                        );
-
+                        const data = await response.json();
+                        if (!response.ok) {
+                            throw new Error(data.detail || "Video frame analysis failed.");
+                        }
+                        observations.push("Frame " + (index + 1) +
+                            " at " + frame.timestamp + ": " + data.reply);
                     }
 
-
-                    addMessage(
-                        data.reply,
-                        "nova"
-                    );
-
-
-                } catch (error) {
-
-                    console.error(
-                        "Vision error:",
-                        error
-                    );
-
-                    addMessage(
-                        "Vision error: " +
-                        error.message,
-                        "nova"
-                    );
-
+                    const summaryResponse = await fetch("/chat", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            message:
+                                "Analyze and summarize the uploaded video using these visual observations in chronological order. " +
+                                "Explain the sequence of events, important objects or people, and visible changes. " +
+                                "Be clear that this is based on sampled frames, and do not invent events between them.\n\n" +
+                                observations.join("\n\n")
+                        })
+                    });
+                    const summaryData = await summaryResponse.json();
+                    if (!summaryResponse.ok) {
+                        throw new Error(summaryData.detail || "Video summary failed.");
+                    }
+                    addMessage(summaryData.reply, "nova");
+                } else {
+                    const imageData = await readFileAsDataURL(selectedMedia);
+                    const response = await fetch("/vision", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            message: text || "Describe this image.",
+                            image: imageData
+                        })
+                    });
+                    const data = await response.json();
+                    if (!response.ok) {
+                        throw new Error(data.detail || "Vision request failed.");
+                    }
+                    addMessage(data.reply, "nova");
                 }
+            } catch (error) {
+                console.error("Visual analysis error:", error);
+                addMessage("Visual analysis error: " + error.message, "nova");
+            }
 
-
-                selectedPhoto = null;
-
-                photoInput.value = "";
-
-                previewImage.src = "";
-
-                photoPreview.classList.remove(
-                    "show"
-                );
-
-                thinking(false);
-
-            };
-
-
-            reader.readAsDataURL(
-                selectedPhoto
-            );
-
+            selectedMedia = null;
+            photoInput.value = "";
+            previewImage.src = "";
+            previewVideo.pause();
+            previewVideo.removeAttribute("src");
+            previewVideo.load();
+            previewVideo.hidden = true;
+            previewImage.hidden = false;
+            photoPreview.classList.remove("show");
+            thinking(false);
             return;
         }
 
