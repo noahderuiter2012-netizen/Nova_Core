@@ -24,6 +24,9 @@ app = FastAPI(title="Nova Core")
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 HF_TOKEN = os.getenv("HF_TOKEN")
+NOVA_VISION_PROVIDER = os.getenv("NOVA_VISION_PROVIDER", "disabled").strip().lower()
+GROQ_VISION_MODEL = os.getenv("GROQ_VISION_MODEL", "qwen/qwen3.8-27b")
+HF_VISION_MODEL = os.getenv("HF_VISION_MODEL", "Qwen/Qwen3-VL-30B-A3B-Instruct")
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
 
@@ -44,13 +47,25 @@ client = OpenAI(
     api_key=GROQ_API_KEY
 )
 
-# Vision remains on Hugging Face. Chat can start even if vision is not configured.
+# Vision is opt-in. The default is disabled so Nova cannot unexpectedly
+# send images to a provider that may charge for inference.
 vision_client = None
-if HF_TOKEN:
+vision_model = None
+vision_provider = NOVA_VISION_PROVIDER
+
+if NOVA_VISION_PROVIDER == "groq":
+    # Reuse the existing Groq client/key. The selected vision model is billed
+    # according to Groq's current pricing and must be explicitly enabled.
+    vision_client = client
+    vision_model = GROQ_VISION_MODEL
+elif NOVA_VISION_PROVIDER in ("huggingface", "hf") and HF_TOKEN:
     vision_client = OpenAI(
         base_url="https://router.huggingface.co/v1",
         api_key=HF_TOKEN
     )
+    vision_model = HF_VISION_MODEL
+elif NOVA_VISION_PROVIDER in ("huggingface", "hf"):
+    vision_provider = "huggingface_not_configured"
 
 
 # ============================================================
@@ -1629,20 +1644,9 @@ def vision_models(
     require_access(request)
 
     return {
-        "vision_models": [
-            "google/gemma-3-4b-it",
-            "google/gemma-3-12b-it",
-            "deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
-            "google/gemma-3-27b-it",
-            "Qwen/Qwen3-VL-30B-A3B-Instruct",
-            "Qwen/Qwen2.5-VL-72B-Instruct",
-            "Qwen/Qwen3-VL-235B-A22B-Instruct",
-            "Qwen/Qwen3-VL-235B-A22B-Thinking",
-            "baidu/ERNIE-4.5-VL-424B-A47B-Base-PT",
-            "zai-org/GLM-4.5V",
-            "CohereLabs/aya-vision-32b",
-            "zai-org/GLM-4.5V-FP8"
-        ]
+        "enabled": vision_client is not None,
+        "provider": vision_provider,
+        "vision_models": [vision_model] if vision_model else []
     }
 
 
@@ -1769,15 +1773,18 @@ Persistent memory:
     if vision_client is None:
         raise HTTPException(
             status_code=503,
-            detail="Vision is not configured. Add HF_TOKEN in Render Environment."
+            detail=(
+                "Vision is disabled or not configured. Set "
+                "NOVA_VISION_PROVIDER to an explicitly configured provider."
+            )
         )
 
     try:
 
         response = vision_client.chat.completions.create(
-            model="Qwen/Qwen3-VL-30B-A3B-Instruct",
+            model=vision_model,
             messages=messages,
-            max_tokens=500
+            max_completion_tokens=500
         )
 
         reply = (
@@ -1821,10 +1828,17 @@ Persistent memory:
         print("Vision error type:", error_type)
         print("Vision error details:", str(error))
 
-        if error_type == "RateLimitError":
+        status_code = getattr(error, "status_code", None)
+
+        if status_code == 402:
+            detail = (
+                "The vision provider reports a billing or credit restriction. "
+                "Check the provider's account limits; Nova has not changed billing settings."
+            )
+        elif error_type == "RateLimitError" or status_code == 429:
             detail = "The vision provider is rate-limiting requests. Please try again shortly."
-        elif error_type == "AuthenticationError":
-            detail = "The vision provider rejected its credentials. Check HF_TOKEN in the deployment environment."
+        elif error_type == "AuthenticationError" or status_code == 401:
+            detail = "The vision provider rejected its credentials. Check the configured provider key in Render Environment."
         elif error_type in ("APIConnectionError", "APITimeoutError"):
             detail = "Nova could not reach the vision provider. Please try again shortly."
         else:
@@ -1860,7 +1874,7 @@ def api_status(
     return {
         "nova": "online",
         "chat": True,
-        "vision": True,
+        "vision": vision_client is not None,
         "memory": supabase is not None,
         "permissions": True,
         "confirmations": True,
@@ -1882,7 +1896,10 @@ def status(
         "name": "Nova",
         "status": "online",
         "brain": "openai/gpt-oss-20b (Groq)",
-        "vision": "Qwen/Qwen3-VL-30B-A3B-Instruct",
+        "vision": (
+            f"{vision_provider}:{vision_model}"
+            if vision_model else "disabled"
+        ),
         "persistent_memory": (
             supabase is not None
         ),
