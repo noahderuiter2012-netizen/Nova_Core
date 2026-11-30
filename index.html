@@ -124,6 +124,9 @@ input[type=text]::placeholder{color:#777064}
 }
 .input-box button:hover{background:rgba(201,170,117,.10);border-color:rgba(201,170,117,.15);color:#f0dfc0}
 .input-box button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#imageGenerationButton{color:#e1c28d;border-color:rgba(201,170,117,.22);background:rgba(201,170,117,.06)}
+#imageGenerationButton:hover{background:rgba(201,170,117,.16);color:#f4dfb8}
+.generated-image{display:block;width:min(100%,720px);height:auto;margin:10px 0 30px;border-radius:16px;border:1px solid rgba(201,170,117,.2);box-shadow:0 12px 36px rgba(0,0,0,.24)}
 #sendButton{
  background:linear-gradient(145deg,#e6d1a9,#b8935d);border:0;color:#21190e;
  border-radius:12px;font-size:20px;font-weight:750;box-shadow:0 3px 14px rgba(201,170,117,.18)
@@ -170,7 +173,7 @@ input[type=text]::placeholder{color:#777064}
 </style>
 </head>
 
-<body><div class="app"><header class="topbar"><div class="brand"><div class="brand-mark" aria-hidden="true"></div><div class="brand-copy"><span>NOVA</span><small>PRIVATE INTELLIGENCE</small></div></div><div class="top-actions"><button class="news-button" id="newsButton" type="button">Refresh briefing</button><button class="notify-button" id="notificationButton" type="button">Enable alerts</button><div class="status">ONLINE</div></div></header><aside class="sidebar"><button class="new-chat" type="button" onclick="window.location.reload()"><span class="plus" aria-hidden="true">＋</span><span>New chat</span></button><p class="side-caption">YOUR WORKSPACE</p><div class="sidebar-divider"></div><div class="side-note"><strong>Nova Core</strong>A private space for ideas, research and creation.</div></aside><main class="main-panel"><div class="conversation-head"><span class="conversation-title"><i></i><strong>New conversation</strong></span><span class="conversation-private">PRIVATE SESSION</span></div><div id="chat" class="chat" aria-live="polite"><div class="welcome"><div class="welcome-core" aria-hidden="true"></div><h1>How may I assist <span class="accent">you?</span></h1><p>Ideas, questions, plans or problems. We can begin anywhere.</p></div></div><div id="orbArea" class="orb-area" aria-hidden="true"><div class="orb"></div></div><div class="input-area"><div class="composer-wrap"><div id="photoPreview" class="preview"><img id="previewImage" alt="Selected image preview"><video id="previewVideo" controls muted playsinline hidden></video><button id="removePhoto" type="button" aria-label="Remove attachment">×</button></div><div class="input-box"><button id="photoButton" type="button" aria-label="Add photos or videos" title="Add photos or videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input id="photoInput" type="file" accept="image/*,video/*"><input id="messageInput" type="text" placeholder="Message Nova…" autocomplete="off" aria-label="Message Nova"><button id="voiceButton" type="button" aria-label="Voice input" title="Dictate message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button><button id="sendButton" type="button" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div><div class="composer-hint">Nova can make mistakes. Check important information.</div></div></div></main></div>
+<body><div class="app"><header class="topbar"><div class="brand"><div class="brand-mark" aria-hidden="true"></div><div class="brand-copy"><span>NOVA</span><small>PRIVATE INTELLIGENCE</small></div></div><div class="top-actions"><button class="news-button" id="newsButton" type="button">Refresh briefing</button><button class="notify-button" id="notificationButton" type="button">Enable alerts</button><div class="status">ONLINE</div></div></header><aside class="sidebar"><button class="new-chat" type="button" onclick="window.location.reload()"><span class="plus" aria-hidden="true">＋</span><span>New chat</span></button><p class="side-caption">YOUR WORKSPACE</p><div class="sidebar-divider"></div><div class="side-note"><strong>Nova Core</strong>A private space for ideas, research and creation.</div></aside><main class="main-panel"><div class="conversation-head"><span class="conversation-title"><i></i><strong>New conversation</strong></span><span class="conversation-private">PRIVATE SESSION</span></div><div id="chat" class="chat" aria-live="polite"><div class="welcome"><div class="welcome-core" aria-hidden="true"></div><h1>How may I assist <span class="accent">you?</span></h1><p>Ideas, questions, plans or problems. We can begin anywhere.</p></div></div><div id="orbArea" class="orb-area" aria-hidden="true"><div class="orb"></div></div><div class="input-area"><div class="composer-wrap"><div id="photoPreview" class="preview"><img id="previewImage" alt="Selected image preview"><video id="previewVideo" controls muted playsinline hidden></video><button id="removePhoto" type="button" aria-label="Remove attachment">×</button></div><div class="input-box"><button id="photoButton" type="button" aria-label="Add photos or videos" title="Add photos or videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="imageGenerationButton" type="button" aria-label="Generate an image" title="Create an image from your prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg></button><input id="photoInput" type="file" accept="image/*,video/*"><input id="messageInput" type="text" placeholder="Message Nova…" autocomplete="off" aria-label="Message Nova"><button id="voiceButton" type="button" aria-label="Voice input" title="Dictate message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button><button id="sendButton" type="button" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div><div class="composer-hint">Nova can make mistakes. Check important information.</div></div></div></main></div>
 <script>
 
 console.log("Nova JavaScript loaded");
@@ -190,6 +193,8 @@ const voiceButton =
 
 const photoButton =
     document.getElementById("photoButton");
+
+const imageGenerationButton = document.getElementById("imageGenerationButton");
 
 const photoInput =
     document.getElementById("photoInput");
@@ -652,6 +657,53 @@ async function streamChatMessage(messageText) {
     actions.appendChild(copy);
     element.appendChild(actions);
 }
+
+
+/* =========================
+   IMAGE GENERATION
+========================= */
+
+function addGeneratedImage(prompt, imageUrl) {
+    const element = document.createElement("div");
+    element.className = "message nova";
+    const caption = document.createElement("p");
+    caption.textContent = "Created image: " + prompt;
+    const image = document.createElement("img");
+    image.className = "generated-image";
+    image.alt = "Image generated by Nova";
+    image.src = imageUrl;
+    element.appendChild(caption);
+    element.appendChild(image);
+    document.querySelector(".welcome")?.remove();
+    chat.appendChild(element);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+imageGenerationButton.onclick = async function() {
+    const prompt = input.value.trim();
+    if (!prompt || imageGenerationButton.disabled) return;
+
+    addMessage("Create an image: " + prompt, "user");
+    input.value = "";
+    imageGenerationButton.disabled = true;
+    thinking(true);
+
+    try {
+        const response = await fetch("/images/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt })
+        });
+        const data = await readApiResponse(response);
+        if (!response.ok) throw new Error(data.detail || "Image generation failed.");
+        addGeneratedImage(prompt, data.image);
+    } catch (error) {
+        addMessage("Image generation: " + error.message, "nova");
+    } finally {
+        thinking(false);
+        imageGenerationButton.disabled = false;
+    }
+};
 
 
 /* =========================
