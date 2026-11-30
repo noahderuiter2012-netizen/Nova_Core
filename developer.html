@@ -6,7 +6,26 @@
 
     <title>Nova Developer</title>
 
-    <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#eef3ff;background:radial-gradient(ellipse at 50% -15%,rgba(99,123,238,.23),transparent 45%),#080b14}.app{min-height:100vh}.topbar{height:72px;padding:0 clamp(18px,4vw,54px);display:flex;align-items:center;justify-content:space-between;background:rgba(9,13,23,.82);border-bottom:1px solid rgba(160,180,220,.13);backdrop-filter:blur(18px)}.brand{display:flex;align-items:center;gap:13px;font-size:18px;font-weight:750;letter-spacing:.04em}.logo{width:36px;height:36px;border-radius:12px;background:radial-gradient(circle at 32% 28%,#fff,#a8f3ff 15%,#62a6ff 45%,#655ce8);box-shadow:0 0 24px rgba(94,159,255,.35)}.developer{color:#91a5d7;font-size:11px;letter-spacing:.15em;font-weight:700}.content{width:min(1100px,92%);margin:48px auto}.content h1{font-size:clamp(28px,4vw,38px);letter-spacing:-.04em;margin:0 0 8px}.subtitle{color:#8793aa;margin-bottom:30px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{padding:24px;border-radius:18px;background:linear-gradient(145deg,rgba(21,30,48,.92),rgba(13,19,32,.92));border:1px solid rgba(160,180,220,.14);box-shadow:0 12px 36px rgba(0,0,0,.12);transition:transform .2s,border-color .2s}.card:hover{transform:translateY(-3px);border-color:rgba(116,155,255,.35)}.card h2{margin:0 0 12px;font-size:17px}.card p{color:#9aa8bf;line-height:1.6;font-size:14px;min-height:44px}.status{color:#62dda9;font-weight:700}.button{width:100%;padding:12px;margin-top:12px;border:1px solid rgba(112,145,255,.25);border-radius:11px;background:rgba(102,137,255,.13);color:#dce8ff;font-weight:650;cursor:pointer}.button:hover{background:rgba(102,137,255,.23)}.danger{background:#652d3a}@media(max-width:700px){.grid{grid-template-columns:1fr}.content{margin:32px auto}.card{padding:20px}}</style>
+    <style>
+:root{color-scheme:dark;--bg:#0b0a08;--panel:#15120e;--line:rgba(202,174,126,.16);--gold:#c9aa75;--text:#f0ece4;--muted:#a29a8d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:var(--text);background:radial-gradient(ellipse at 50% -15%,rgba(160,123,69,.16),transparent 46%),var(--bg)}
+.app{min-height:100vh}.topbar{height:72px;padding:0 clamp(18px,4vw,54px);display:flex;align-items:center;justify-content:space-between;background:rgba(12,11,9,.88);border-bottom:1px solid var(--line);backdrop-filter:blur(22px)}
+.brand{display:flex;align-items:center;gap:13px;font-size:15px;font-weight:700;letter-spacing:.08em}
+.logo{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff8e9,#e5cda0 17%,#b58b51 42%,#51402a 72%,#211b13);box-shadow:0 0 20px rgba(201,170,117,.22)}
+.developer{color:#bba77f;font-size:9px;letter-spacing:.2em;font-weight:700}
+.content{width:min(1100px,92%);margin:48px auto}.content h1{font-family:Georgia,serif;font-size:clamp(30px,4vw,42px);font-weight:400;letter-spacing:-.04em;margin:0 0 8px}
+.subtitle{color:#9d9486;margin-bottom:30px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{padding:24px;border-radius:16px;background:linear-gradient(145deg,rgba(27,23,17,.95),rgba(18,16,13,.96));border:1px solid var(--line);box-shadow:0 12px 36px rgba(0,0,0,.16);transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-2px);border-color:rgba(201,170,117,.36)}
+.card h2{margin:0 0 12px;font-size:16px;font-weight:650;color:#eadcc4}
+.card p{color:#a29a8d;line-height:1.65;font-size:13px;min-height:44px}
+.status{color:#9fc4a5;font-weight:700}
+.button{width:100%;padding:12px;margin-top:12px;border:1px solid rgba(201,170,117,.22);border-radius:10px;background:rgba(201,170,117,.09);color:#e7d5b3;font-weight:650;cursor:pointer;transition:.2s}
+.button:hover{background:rgba(201,170,117,.16);border-color:rgba(201,170,117,.4)}
+.danger{background:#652d3a}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.content{margin:32px auto}.card{padding:20px}}
+</style>
 </head>
 
 <body>
