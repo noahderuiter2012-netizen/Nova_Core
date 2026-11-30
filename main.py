@@ -10,6 +10,7 @@ import json
 from pydantic import BaseModel
 from openai import OpenAI
 from supabase import create_client, Client
+from news_engine import generate_global_news_briefing
 
 
 # ============================================================
@@ -2107,3 +2108,72 @@ app.include_router(
         client,
     )
 )
+
+
+# ============================================================
+# GLOBAL NEWS BRIEFING
+# ============================================================
+
+def _latest_news_record():
+    for item in get_noah_memory():
+        if item.get("memory_key") == "latest_news_briefing":
+            try:
+                return json.loads(item.get("memory_value", "{}"))
+            except Exception:
+                return None
+    return None
+
+
+def _generate_and_store_news():
+    previous = _latest_news_record()
+    previous_json = json.dumps(previous) if previous else None
+    briefing = generate_global_news_briefing(
+        client,
+        NOVA_CHAT_MODEL,
+        previous_json
+    )
+    if not save_memory(
+        "latest_news_briefing",
+        json.dumps(briefing, ensure_ascii=False)
+    ):
+        raise RuntimeError("Nova could not save the briefing to persistent memory.")
+    return briefing
+
+
+@app.post("/news/run")
+def news_run(request: Request):
+    expected_key = os.getenv("NOVA_NEWS_CRON_KEY")
+    supplied_key = request.headers.get("X-Nova-News-Key", "")
+    if not expected_key or not secrets.compare_digest(supplied_key, expected_key):
+        raise HTTPException(status_code=401, detail="News scheduler authorization failed.")
+    try:
+        briefing = _generate_and_store_news()
+        return {
+            "status": "saved",
+            "checked_at": briefing["checked_at"],
+            "story_count": briefing["story_count"],
+            "sources_checked": len(briefing["sources_checked"])
+        }
+    except Exception as error:
+        print("News briefing error:", type(error).__name__, str(error))
+        raise HTTPException(status_code=502, detail="Nova could not complete the news briefing.")
+
+
+@app.post("/news/refresh")
+def news_refresh(request: Request):
+    require_access(request)
+    try:
+        briefing = _generate_and_store_news()
+        return briefing
+    except Exception as error:
+        print("Manual news briefing error:", type(error).__name__, str(error))
+        raise HTTPException(status_code=502, detail="Nova could not complete the news briefing.")
+
+
+@app.get("/news/latest")
+def news_latest(request: Request):
+    require_access(request)
+    briefing = _latest_news_record()
+    if not briefing:
+        return {"available": False, "message": "No briefing has been generated yet."}
+    return {"available": True, **briefing}
