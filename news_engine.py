@@ -264,6 +264,6 @@ def generate_global_news_briefing(client, model, previous_briefing=None):
         markdown = "No major new development met Nova's significance and verification threshold in this check. Checked " + checked_at + " (Netherlands time)."
 
     return {
-        "checked_at": checked_at, "markdown": markdown, "story_count": len(stories),
+        "checked_at": checked_at, "markdown": markdown, "story_count": len(stories), "unconfirmed_count": len(unconfirmed_lines),
         "sources_checked": successful_publishers, "feed_errors": feed_errors, "stories": stories
     }
