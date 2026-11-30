@@ -1671,8 +1671,8 @@ def chat_stream(data: ChatMessage, request: Request):
         result = chat(data, request)
         action_reply = result.get("reply", "The request was processed.")
         def action_event_stream():
-            yield "data: " + json.dumps({"token": action_reply}) + "\\n\\n"
-            yield "data: " + json.dumps({"done": True}) + "\\n\\n"
+            yield "data: " + json.dumps({"token": action_reply}) + "\n\n"
+            yield "data: " + json.dumps({"done": True, "programming": result.get("programming")}) + "\n\n"
         return StreamingResponse(
             action_event_stream(),
             media_type="text/event-stream",
