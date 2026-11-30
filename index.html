@@ -779,6 +779,21 @@ removePhoto.onclick = function() {
 
 
 /* =========================
+   IMAGE REQUEST DETECTION
+========================= */
+
+function isImageGenerationRequest(message) {
+    const value = (message || "").trim();
+    if (!value) return false;
+
+    const createVerb = /\b(create|generate|draw|paint|render|illustrate|design|make)\b/i;
+    const imageNoun = /\b(image|picture|illustration|artwork|concept art|portrait|landscape art|poster|wallpaper|logo|icon|cover art)\b/i;
+
+    return createVerb.test(value) && imageNoun.test(value);
+}
+
+
+/* =========================
    SEND
 ========================= */
 
@@ -901,6 +916,22 @@ async function sendMessage() {
             return;
         }
 
+
+        /* =====================
+           AUTOMATIC IMAGE GENERATION
+        ===================== */
+
+        if (isImageGenerationRequest(text)) {
+            const response = await fetch("/images/generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ prompt: text })
+            });
+            const data = await readApiResponse(response);
+            addGeneratedImage(text, data.image);
+            thinking(false);
+            return;
+        }
 
         /* =====================
            NORMAL CHAT
