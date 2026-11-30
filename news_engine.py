@@ -51,7 +51,7 @@ def _child_text(element, names):
 def _clean(value):
     value = html.unescape(value or "")
     value = re.sub(r"<[^>]+>", " ", value)
-    return re.sub(r"\s+", " ", value).strip()[:420]
+    return re.sub(r"\s+", " ", value).strip()[:200]
 
 
 def _read_feed(publisher, feed_url):
@@ -64,7 +64,7 @@ def _read_feed(publisher, feed_url):
     root = ET.fromstring(payload)
     entries = [node for node in root.iter() if _local_name(node.tag) in ("item", "entry")]
     results = []
-    for entry in entries[:12]:
+    for entry in entries[:5]:
         title = _clean(_child_text(entry, {"title"}))
         link = _child_text(entry, {"link"})
         if not link:
@@ -98,7 +98,7 @@ def _unique_candidates(items):
         if any(item["domain"] == old["domain"] and _similar(item["title"], old["title"]) for old in selected):
             continue
         selected.append(item)
-    return selected[:100]
+    return selected[:40]
 
 
 def generate_global_news_briefing(client, model, previous_briefing=None):
@@ -151,7 +151,7 @@ def generate_global_news_briefing(client, model, previous_briefing=None):
             {"role": "user", "content": prompt}
         ],
         temperature=0.2,
-        max_completion_tokens=1600
+        max_completion_tokens=1100
     )
     raw = response.choices[0].message.content or ""
     start, end = raw.find("{"), raw.rfind("}")
