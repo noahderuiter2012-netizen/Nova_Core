@@ -1767,8 +1767,10 @@ Only treat the following retrieved entries as confirmed long-term memory:
                 model=NOVA_CHAT_MODEL,
                 messages=messages,
                 max_completion_tokens=900,
-                reasoning_effort=reasoning_effort,
-                include_reasoning=False,
+                extra_body={
+                    "reasoning_effort": reasoning_effort,
+                    "include_reasoning": False
+                },
                 stream=True
             )
             for chunk in response:
