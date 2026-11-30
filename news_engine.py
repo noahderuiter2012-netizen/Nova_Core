@@ -93,12 +93,24 @@ def _similar(a, b):
 
 
 def _unique_candidates(items):
-    selected = []
+    groups = {}
     for item in items:
-        if any(item["domain"] == old["domain"] and _similar(item["title"], old["title"]) for old in selected):
+        domain = item["domain"]
+        group = groups.setdefault(domain, [])
+        if any(_similar(item["title"], old["title"]) for old in group):
             continue
-        selected.append(item)
-    return selected[:40]
+        group.append(item)
+
+    # Round-robin across publishers so the prompt is not dominated by the
+    # first feeds in the list and includes a genuinely international spread.
+    selected = []
+    while len(selected) < 40 and any(groups.values()):
+        for domain in list(groups):
+            if groups[domain]:
+                selected.append(groups[domain].pop(0))
+                if len(selected) >= 40:
+                    break
+    return selected
 
 
 def generate_global_news_briefing(client, model, previous_briefing=None):
