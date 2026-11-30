@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Nova</title>
+    <meta name="theme-color" content="#0b0a08">
+    <link rel="manifest" href="/manifest.webmanifest">
 
     <style>
 :root{
@@ -41,6 +43,9 @@ button,input{font:inherit}
 .news-button{height:34px;padding:0 13px;border:1px solid var(--line-strong);border-radius:10px;background:rgba(201,170,117,.08);color:#e4cfaa;font-size:10px;font-weight:650;letter-spacing:.04em;cursor:pointer;transition:.2s}
 .news-button:hover{background:rgba(201,170,117,.15);border-color:rgba(228,207,170,.5)}
 .news-button:disabled{opacity:.55;cursor:wait}
+.notify-button{height:34px;padding:0 13px;border:1px solid rgba(145,183,154,.3);border-radius:10px;background:rgba(145,183,154,.07);color:#c6ddca;font-size:10px;font-weight:650;letter-spacing:.04em;cursor:pointer;transition:.2s}
+.notify-button:hover{background:rgba(145,183,154,.13);border-color:rgba(145,183,154,.55)}
+.notify-button:disabled{opacity:.5;cursor:wait}
 .status{
  display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;
  color:#c8bda9;font-size:9px;letter-spacing:.16em;font-weight:700;background:rgba(255,255,255,.018)
@@ -165,7 +170,7 @@ input[type=text]::placeholder{color:#777064}
 </style>
 </head>
 
-<body><div class="app"><header class="topbar"><div class="brand"><div class="brand-mark" aria-hidden="true"></div><div class="brand-copy"><span>NOVA</span><small>PRIVATE INTELLIGENCE</small></div></div><div class="top-actions"><button class="news-button" id="newsButton" type="button">Refresh briefing</button><div class="status">ONLINE</div></div></header><aside class="sidebar"><button class="new-chat" type="button" onclick="window.location.reload()"><span class="plus" aria-hidden="true">＋</span><span>New chat</span></button><p class="side-caption">YOUR WORKSPACE</p><div class="sidebar-divider"></div><div class="side-note"><strong>Nova Core</strong>A private space for ideas, research and creation.</div></aside><main class="main-panel"><div class="conversation-head"><span class="conversation-title"><i></i><strong>New conversation</strong></span><span class="conversation-private">PRIVATE SESSION</span></div><div id="chat" class="chat" aria-live="polite"><div class="welcome"><div class="welcome-core" aria-hidden="true"></div><h1>How may I assist <span class="accent">you?</span></h1><p>Ideas, questions, plans or problems. We can begin anywhere.</p></div></div><div id="orbArea" class="orb-area" aria-hidden="true"><div class="orb"></div></div><div class="input-area"><div class="composer-wrap"><div id="photoPreview" class="preview"><img id="previewImage" alt="Selected image preview"><video id="previewVideo" controls muted playsinline hidden></video><button id="removePhoto" type="button" aria-label="Remove attachment">×</button></div><div class="input-box"><button id="photoButton" type="button" aria-label="Add photos or videos" title="Add photos or videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input id="photoInput" type="file" accept="image/*,video/*"><input id="messageInput" type="text" placeholder="Message Nova…" autocomplete="off" aria-label="Message Nova"><button id="voiceButton" type="button" aria-label="Voice input" title="Dictate message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button><button id="sendButton" type="button" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div><div class="composer-hint">Nova can make mistakes. Check important information.</div></div></div></main></div>
+<body><div class="app"><header class="topbar"><div class="brand"><div class="brand-mark" aria-hidden="true"></div><div class="brand-copy"><span>NOVA</span><small>PRIVATE INTELLIGENCE</small></div></div><div class="top-actions"><button class="news-button" id="newsButton" type="button">Refresh briefing</button><button class="notify-button" id="notificationButton" type="button">Enable alerts</button><div class="status">ONLINE</div></div></header><aside class="sidebar"><button class="new-chat" type="button" onclick="window.location.reload()"><span class="plus" aria-hidden="true">＋</span><span>New chat</span></button><p class="side-caption">YOUR WORKSPACE</p><div class="sidebar-divider"></div><div class="side-note"><strong>Nova Core</strong>A private space for ideas, research and creation.</div></aside><main class="main-panel"><div class="conversation-head"><span class="conversation-title"><i></i><strong>New conversation</strong></span><span class="conversation-private">PRIVATE SESSION</span></div><div id="chat" class="chat" aria-live="polite"><div class="welcome"><div class="welcome-core" aria-hidden="true"></div><h1>How may I assist <span class="accent">you?</span></h1><p>Ideas, questions, plans or problems. We can begin anywhere.</p></div></div><div id="orbArea" class="orb-area" aria-hidden="true"><div class="orb"></div></div><div class="input-area"><div class="composer-wrap"><div id="photoPreview" class="preview"><img id="previewImage" alt="Selected image preview"><video id="previewVideo" controls muted playsinline hidden></video><button id="removePhoto" type="button" aria-label="Remove attachment">×</button></div><div class="input-box"><button id="photoButton" type="button" aria-label="Add photos or videos" title="Add photos or videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input id="photoInput" type="file" accept="image/*,video/*"><input id="messageInput" type="text" placeholder="Message Nova…" autocomplete="off" aria-label="Message Nova"><button id="voiceButton" type="button" aria-label="Voice input" title="Dictate message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button><button id="sendButton" type="button" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div><div class="composer-hint">Nova can make mistakes. Check important information.</div></div></div></main></div>
 <script>
 
 console.log("Nova JavaScript loaded");
@@ -205,6 +210,7 @@ const orbArea =
     document.getElementById("orbArea");
 
 const newsButton = document.getElementById("newsButton");
+const notificationButton = document.getElementById("notificationButton");
 
 
 let selectedMedia = null;
@@ -953,6 +959,117 @@ if (SpeechRecognition) {
 
 console.log("Nova interface ready");
 
+
+
+
+/* =========================
+   DEVICE PUSH NOTIFICATIONS
+========================= */
+let novaPushRegistration = null;
+
+function decodePushKey(value) {
+    const padding = "=".repeat((4 - value.length % 4) % 4);
+    const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const raw = atob(base64);
+    return Uint8Array.from(raw, character => character.charCodeAt(0));
+}
+
+async function preparePushRegistration() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        throw new Error("This browser does not support web push notifications.");
+    }
+    novaPushRegistration = await navigator.serviceWorker.register("/service-worker.js");
+    await navigator.serviceWorker.ready;
+    return novaPushRegistration;
+}
+
+async function refreshPushButton() {
+    if (!notificationButton) return;
+    if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+        notificationButton.textContent = "Alerts unavailable";
+        notificationButton.disabled = true;
+        return;
+    }
+    if (Notification.permission === "denied") {
+        notificationButton.textContent = "Alerts blocked";
+        return;
+    }
+    try {
+        const registration = await preparePushRegistration();
+        const subscription = await registration.pushManager.getSubscription();
+        notificationButton.textContent = subscription ? "Turn off alerts" : "Enable alerts";
+    } catch (error) {
+        console.warn("Push setup unavailable:", error);
+        notificationButton.textContent = "Alerts unavailable";
+    }
+}
+
+async function toggleNovaPushNotifications() {
+    if (!notificationButton) return;
+    notificationButton.disabled = true;
+    const original = notificationButton.textContent;
+    try {
+        const registration = await preparePushRegistration();
+        let subscription = await registration.pushManager.getSubscription();
+
+        if (subscription) {
+            const response = await fetch("/notifications/unsubscribe", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ subscription: subscription.toJSON() })
+            });
+            const data = await readApiResponse(response);
+            if (!response.ok) throw new Error(data.detail || "Could not disable notifications.");
+            await subscription.unsubscribe();
+            notificationButton.textContent = "Enable alerts";
+            addMessage("Notifications have been turned off for this device.", "nova");
+            return;
+        }
+
+        if (Notification.permission !== "granted") {
+            const permission = await Notification.requestPermission();
+            if (permission !== "granted") {
+                notificationButton.textContent = permission === "denied" ? "Alerts blocked" : "Enable alerts";
+                if (permission === "denied") {
+                    addMessage("Notifications are blocked by your browser. You can enable them in the site permissions for Nova.", "nova");
+                }
+                return;
+            }
+        }
+
+        const keyResponse = await fetch("/notifications/public-key");
+        const keyData = await readApiResponse(keyResponse);
+        if (!keyResponse.ok || !keyData.public_key) throw new Error(keyData.detail || "Nova's push service is not configured.");
+
+        subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: decodePushKey(keyData.public_key)
+        });
+
+        const saveResponse = await fetch("/notifications/subscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ subscription: subscription.toJSON() })
+        });
+        const saveData = await readApiResponse(saveResponse);
+        if (!saveResponse.ok) {
+            await subscription.unsubscribe();
+            throw new Error(saveData.detail || "Nova could not save this device.");
+        }
+
+        notificationButton.textContent = "Turn off alerts";
+        addMessage("Notifications are enabled on this device. I'll send an alert when an important global news briefing is ready.", "nova");
+    } catch (error) {
+        console.error("Nova push notification setup failed:", error);
+        addMessage("I couldn't enable notifications: " + error.message, "nova");
+        notificationButton.textContent = original;
+    } finally {
+        notificationButton.disabled = false;
+    }
+}
+
+notificationButton?.addEventListener("click", toggleNovaPushNotifications);
+refreshPushButton();
 
 
 /* =========================
