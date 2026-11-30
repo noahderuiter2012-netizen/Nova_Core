@@ -2115,6 +2115,7 @@ app.include_router(
 # ============================================================
 
 latest_news_cache = None
+latest_news_persisted = False
 
 
 def _latest_news_record():
@@ -2138,7 +2139,7 @@ def _latest_news_record():
 
 
 def _generate_and_store_news():
-    global latest_news_cache
+    global latest_news_cache, latest_news_persisted
     previous = _latest_news_record()
     previous_json = json.dumps(previous) if previous else None
     briefing = generate_global_news_briefing(
@@ -2152,10 +2153,11 @@ def _generate_and_store_news():
             json.dump(briefing, file, ensure_ascii=False)
     except Exception as error:
         print("News file cache error:", type(error).__name__, str(error))
-    if not save_memory(
+    latest_news_persisted = save_memory(
         "latest_news_briefing",
         json.dumps(briefing, ensure_ascii=False)
-    ):
+    )
+    if not latest_news_persisted:
         print("News briefing generated, but persistent Supabase storage is unavailable.")
     return briefing
 
@@ -2170,7 +2172,7 @@ def news_run(request: Request):
         briefing = _generate_and_store_news()
         return {
             "status": "generated",
-            "persistent_storage": supabase is not None,
+            "persistent_storage": latest_news_persisted,
             "checked_at": briefing["checked_at"],
             "story_count": briefing["story_count"],
             "sources_checked": len(briefing["sources_checked"])
