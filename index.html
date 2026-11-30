@@ -199,7 +199,8 @@
         #photoInput {
             display: none;
         }
-    </style></head>
+    </style>
+</head>
 
 <body>
 
@@ -450,6 +451,13 @@ async function extractVideoFrames(file, maxFrames = 5) {
             throw new Error("The video duration could not be determined.");
         }
 
+        if (video.readyState < 2) {
+            await new Promise((resolve, reject) => {
+                video.onloadeddata = resolve;
+                video.onerror = () => reject(new Error("Could not decode the video."));
+            });
+        }
+
         const canvas = document.createElement("canvas");
         const context = canvas.getContext("2d");
         if (!context) throw new Error("Video frame capture is not supported.");
@@ -462,11 +470,14 @@ async function extractVideoFrames(file, maxFrames = 5) {
                 ? 0
                 : (video.duration * index) / (count - 1);
 
-            await new Promise((resolve, reject) => {
-                video.onseeked = resolve;
-                video.onerror = () => reject(new Error("Could not read a video frame."));
-                video.currentTime = Math.min(timestampSeconds, Math.max(0, video.duration - 0.05));
-            });
+            const targetTime = Math.min(timestampSeconds, Math.max(0, video.duration - 0.05));
+            if (Math.abs(video.currentTime - targetTime) > 0.01) {
+                await new Promise((resolve, reject) => {
+                    video.onseeked = resolve;
+                    video.onerror = () => reject(new Error("Could not read a video frame."));
+                    video.currentTime = targetTime;
+                });
+            }
 
             const scale = Math.min(1, 768 / video.videoWidth);
             canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
