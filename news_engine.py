@@ -10,17 +10,26 @@ from zoneinfo import ZoneInfo
 
 FEEDS = [
     ("BBC News", "https://feeds.bbci.co.uk/news/world/rss.xml"),
-    ("Associated Press", "https://apnews.com/hub/world-news?output=rss"),
+    ("BBC News Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml"),
+    ("BBC News Science and Environment", "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"),
+    ("BBC News Business", "https://feeds.bbci.co.uk/news/business/rss.xml"),
     ("The Guardian", "https://www.theguardian.com/world/rss"),
+    ("The Guardian Technology", "https://www.theguardian.com/technology/rss"),
+    ("The Guardian Environment", "https://www.theguardian.com/environment/rss"),
     ("Deutsche Welle", "https://rss.dw.com/rdf/rss-en-world"),
     ("France 24", "https://www.france24.com/en/rss"),
-    ("NPR", "https://feeds.npr.org/1004/rss.xml"),
     ("ABC News Australia", "https://www.abc.net.au/news/feed/51120/rss.xml"),
     ("CBC News", "https://www.cbc.ca/cmlink/rss-world"),
     ("Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml"),
     ("NHK World", "https://www3.nhk.or.jp/rss/news/cat0.xml"),
-    ("Reuters", "https://www.reutersagency.com/feed/?best-topics=world&post_type=best"),
     ("Channel News Asia", "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml"),
+    ("Sky News", "https://feeds.skynews.com/feeds/rss/world.xml"),
+    ("Sky News Technology", "https://feeds.skynews.com/feeds/rss/technology.xml"),
+    ("Radio France Internationale", "https://www.rfi.fr/en/rss"),
+    ("Euronews", "https://www.euronews.com/rss?level=theme&name=news"),
+    ("Euronews Business", "https://www.euronews.com/rss?level=theme&name=business"),
+    ("South China Morning Post", "https://www.scmp.com/rss/91/feed"),
+    ("The Straits Times", "https://www.straitstimes.com/news/world/rss.xml"),
 ]
 
 
