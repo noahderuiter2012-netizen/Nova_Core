@@ -42,7 +42,7 @@ def _child_text(element, names):
 def _clean(value):
     value = html.unescape(value or "")
     value = re.sub(r"<[^>]+>", " ", value)
-    return re.sub(r"\\s+", " ", value).strip()[:420]
+    return re.sub(r"\s+", " ", value).strip()[:420]
 
 
 def _read_feed(publisher, feed_url):
