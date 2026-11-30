@@ -5,7 +5,8 @@ import secrets
 import uuid
 
 from fastapi import FastAPI, Request, HTTPException
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
+import json
 from pydantic import BaseModel
 from openai import OpenAI
 from supabase import create_client, Client
@@ -23,6 +24,7 @@ app = FastAPI(title="Nova Core")
 # ============================================================
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+NOVA_CHAT_MODEL = os.getenv("NOVA_CHAT_MODEL", "openai/gpt-oss-20b")
 HF_TOKEN = os.getenv("HF_TOKEN")
 NOVA_VISION_PROVIDER = os.getenv("NOVA_VISION_PROVIDER", "disabled").strip().lower()
 GROQ_VISION_MODEL = os.getenv("GROQ_VISION_MODEL", "qwen/qwen3.8-27b")
@@ -1478,7 +1480,7 @@ Noah is the user.
     try:
 
         response = client.chat.completions.create(
-            model="openai/gpt-oss-20b",
+            model=NOVA_CHAT_MODEL,
             messages=messages,
             max_tokens=500
         )
@@ -1648,6 +1650,89 @@ def vision_models(
         "provider": vision_provider,
         "vision_models": [vision_model] if vision_model else []
     }
+
+
+# ============================================================
+# STREAMING CHAT
+# ============================================================
+
+@app.post("/chat/stream")
+def chat_stream(data: ChatMessage, request: Request):
+    require_access(request)
+    session_id = get_session_id(request)
+    message = data.message.strip()
+
+    if not message:
+        raise HTTPException(status_code=400, detail="Message cannot be empty.")
+
+    # This route handles ordinary conversation. Existing /chat remains
+    # responsible for structured actions, timers and programming proposals.
+    memories = get_noah_memory()
+    memory_text = "\n".join(
+        f"- {item.get('memory_key', '')}: {item.get('memory_value', '')}"
+        for item in memories
+        if item.get("memory_key") and item.get("memory_value")
+    ) or "- No persistent memories are available."
+
+    system_prompt = f"""
+You are Nova, a sophisticated personal AI assistant.
+Address the user as "Sir" naturally, but not in every sentence.
+Be calm, precise, intelligent, professional, subtly witty and helpful.
+Explain difficult subjects clearly, using examples where useful.
+Be concise for simple questions and thorough when asked.
+Never invent facts, sources, memories, tool results or completed actions.
+If uncertain, say so. Do not claim to have searched the web or used a tool
+unless that actually happened. Do not reveal private chain-of-thought;
+provide concise conclusions and useful explanations instead.
+You are an original assistant, not the fictional JARVIS.
+
+Persistent memory:
+{memory_text}
+"""
+
+    messages = [{"role": "system", "content": system_prompt}]
+    messages.extend(get_conversation(session_id))
+    messages.append({"role": "user", "content": message})
+
+    def event_stream():
+        collected = []
+        try:
+            response = client.chat.completions.create(
+                model=NOVA_CHAT_MODEL,
+                messages=messages,
+                max_tokens=700,
+                stream=True
+            )
+            for chunk in response:
+                if not chunk.choices:
+                    continue
+                piece = chunk.choices[0].delta.content
+                if piece:
+                    collected.append(piece)
+                    yield "data: " + json.dumps({"token": piece}) + "\n\n"
+
+            reply = "".join(collected).strip()
+            if not reply:
+                reply = "I wasn't able to generate a response."
+                yield "data: " + json.dumps({"token": reply}) + "\n\n"
+
+            add_conversation_message(session_id, "user", message)
+            add_conversation_message(session_id, "assistant", reply)
+            yield "data: " + json.dumps({"done": True}) + "\n\n"
+        except Exception as error:
+            print("Streaming chat error:", type(error).__name__, str(error))
+            yield "data: " + json.dumps({
+                "error": "I couldn't complete that response. Please try again."
+            }) + "\n\n"
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no"
+        }
+    )
 
 
 # ============================================================
