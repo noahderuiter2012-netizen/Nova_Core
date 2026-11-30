@@ -2114,17 +2114,31 @@ app.include_router(
 # GLOBAL NEWS BRIEFING
 # ============================================================
 
+latest_news_cache = None
+
+
 def _latest_news_record():
+    global latest_news_cache
+    if latest_news_cache:
+        return latest_news_cache
+    try:
+        with open("nova_news_latest.json", "r", encoding="utf-8") as file:
+            latest_news_cache = json.load(file)
+            return latest_news_cache
+    except Exception:
+        pass
     for item in get_noah_memory():
         if item.get("memory_key") == "latest_news_briefing":
             try:
-                return json.loads(item.get("memory_value", "{}"))
+                latest_news_cache = json.loads(item.get("memory_value", "{}"))
+                return latest_news_cache
             except Exception:
                 return None
     return None
 
 
 def _generate_and_store_news():
+    global latest_news_cache
     previous = _latest_news_record()
     previous_json = json.dumps(previous) if previous else None
     briefing = generate_global_news_briefing(
@@ -2132,11 +2146,17 @@ def _generate_and_store_news():
         NOVA_CHAT_MODEL,
         previous_json
     )
+    latest_news_cache = briefing
+    try:
+        with open("nova_news_latest.json", "w", encoding="utf-8") as file:
+            json.dump(briefing, file, ensure_ascii=False)
+    except Exception as error:
+        print("News file cache error:", type(error).__name__, str(error))
     if not save_memory(
         "latest_news_briefing",
         json.dumps(briefing, ensure_ascii=False)
     ):
-        raise RuntimeError("Nova could not save the briefing to persistent memory.")
+        print("News briefing generated, but persistent Supabase storage is unavailable.")
     return briefing
 
 
@@ -2149,7 +2169,8 @@ def news_run(request: Request):
     try:
         briefing = _generate_and_store_news()
         return {
-            "status": "saved",
+            "status": "generated",
+            "persistent_storage": supabase is not None,
             "checked_at": briefing["checked_at"],
             "story_count": briefing["story_count"],
             "sources_checked": len(briefing["sources_checked"])
