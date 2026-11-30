@@ -397,6 +397,7 @@ async function streamChatMessage(messageText) {
                 chat.scrollTop = chat.scrollHeight;
             }
             if (payload.error) throw new Error(payload.error);
+            if (payload.programming?.proposal) addProgrammingProposal(payload.programming);
         }
     }
 
