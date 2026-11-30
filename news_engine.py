@@ -146,36 +146,58 @@ def generate_global_news_briefing(client, model, previous_briefing=None):
         "cybersecurity, business, climate, public safety and culture. Do not force every category. "
         "Prefer major consequences over routine headlines. Never invent details, dates, source links "
         "or confirmation. Group reports about the same event. Do not repeat unchanged stories from "
-        "the previous briefing; include them only for a material new development. For each story "
-        "return headline, what_happened, why_it_matters, when, source_ids, priority (high or critical), "
-        "and status (corroborated or developing). Use only integer source IDs from the supplied items. "
-        "Use at least two distinct publisher domains when available. If only one credible source "
-        "reports a potentially major story, mark it developing and do not present it as confirmed. "
-        "Return a separate unconfirmed array for major claims that remain unverified. Return strict "
-        "JSON only with keys stories, unconfirmed, overall. At most 7 stories. If nothing qualifies, "
-        "return empty arrays.\n\nINPUT:\n"
+        "the previous briefing; include them only for a material new development. Use only source IDs "
+        "from the supplied items. Use at least two distinct publisher domains when available. If only "
+        "one credible source reports a potentially major story, mark it developing. Return at most 6 "
+        "stories. Output only the exact tagged format below, with no introduction or Markdown fences. "
+        "If there are no qualifying stories, output NO_MAJOR_STORIES.\n"
+        "STORY_START\nHEADLINE: ...\nWHAT_HAPPENED: ...\nWHY_IT_MATTERS: ...\nWHEN: ...\n"
+        "SOURCE_IDS: 1, 4\nPRIORITY: high or critical\nSTATUS: corroborated or developing\nSTORY_END\n"
+        "For major claims still unconfirmed, optionally add: "
+        "UNCONFIRMED_START\nCLAIM: ...\nSOURCE_IDS: 2\nUNCONFIRMED_END\n\nINPUT:\n"
         + json.dumps({"previous_headlines": previous_headlines, "items": indexed}, ensure_ascii=False)
     )
     response = client.chat.completions.create(
         model=model,
         messages=[
-            {"role": "system", "content": "You are a careful, non-sensational international news editor. Output valid JSON only."},
+            {"role": "system", "content": "You are a careful, non-sensational international news editor. Follow the tagged output format exactly."},
             {"role": "user", "content": prompt}
         ],
         temperature=0.2,
-        max_completion_tokens=1100,
-        response_format={"type": "json_object"}
+        max_completion_tokens=1200,
+        extra_body={"reasoning_effort": "medium", "include_reasoning": False}
     )
     raw = response.choices[0].message.content or ""
-    start, end = raw.find("{"), raw.rfind("}")
-    if start < 0 or end <= start:
-        print("News editor response preview:", raw[:700])
-        raise RuntimeError("The news editor returned an invalid structured response.")
-    try:
-        data = json.loads(raw[start:end + 1])
-    except json.JSONDecodeError:
-        print("News editor JSON preview:", raw[:700])
-        raise RuntimeError("The news editor returned malformed JSON.")
+    if not raw.strip():
+        raise RuntimeError("The news editor returned an empty response.")
+
+    def _field(block, name):
+        match = re.search(r"^" + re.escape(name) + r"\\s*:\\s*(.*)$", block, re.IGNORECASE | re.MULTILINE)
+        return match.group(1).strip() if match else ""
+
+    stories_data = []
+    for block in re.findall(r"STORY_START\\s*(.*?)\\s*STORY_END", raw, re.IGNORECASE | re.DOTALL)[:6]:
+        stories_data.append({
+            "headline": _field(block, "HEADLINE"),
+            "what_happened": _field(block, "WHAT_HAPPENED"),
+            "why_it_matters": _field(block, "WHY_IT_MATTERS"),
+            "when": _field(block, "WHEN"),
+            "source_ids": [int(x) for x in re.findall(r"\\d+", _field(block, "SOURCE_IDS"))],
+            "priority": _field(block, "PRIORITY").lower(),
+            "status": _field(block, "STATUS").lower()
+        })
+
+    unconfirmed_data = []
+    for block in re.findall(r"UNCONFIRMED_START\\s*(.*?)\\s*UNCONFIRMED_END", raw, re.IGNORECASE | re.DOTALL)[:4]:
+        unconfirmed_data.append({
+            "claim": _field(block, "CLAIM"),
+            "source_ids": [int(x) for x in re.findall(r"\\d+", _field(block, "SOURCE_IDS"))]
+        })
+    data = {"stories": stories_data, "unconfirmed": unconfirmed_data}
+    if not stories_data and not unconfirmed_data and "NO_MAJOR_STORIES" not in raw.upper():
+        print("News editor response preview:", raw[:900])
+        raise RuntimeError("The news editor did not follow the required briefing format.")
+
     by_id = {item["id"]: item for item in indexed}
 
     def resolve_sources(source_ids):
