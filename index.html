@@ -165,7 +165,7 @@ input[type=text]::placeholder{color:#777064}
 </style>
 </head>
 
-<body><div class="app"><header class="topbar"><div class="brand"><div class="brand-mark" aria-hidden="true"></div><div class="brand-copy"><span>NOVA</span><small>PRIVATE INTELLIGENCE</small></div></div><div class="top-actions"><button class="news-button" id="newsButton" type="button">Morning briefing</button><div class="status">ONLINE</div></div></header><aside class="sidebar"><button class="new-chat" type="button" onclick="window.location.reload()"><span class="plus" aria-hidden="true">＋</span><span>New chat</span></button><p class="side-caption">YOUR WORKSPACE</p><div class="sidebar-divider"></div><div class="side-note"><strong>Nova Core</strong>A private space for ideas, research and creation.</div></aside><main class="main-panel"><div class="conversation-head"><span class="conversation-title"><i></i><strong>New conversation</strong></span><span class="conversation-private">PRIVATE SESSION</span></div><div id="chat" class="chat" aria-live="polite"><div class="welcome"><div class="welcome-core" aria-hidden="true"></div><h1>How may I assist <span class="accent">you?</span></h1><p>Ideas, questions, plans or problems. We can begin anywhere.</p></div></div><div id="orbArea" class="orb-area" aria-hidden="true"><div class="orb"></div></div><div class="input-area"><div class="composer-wrap"><div id="photoPreview" class="preview"><img id="previewImage" alt="Selected image preview"><video id="previewVideo" controls muted playsinline hidden></video><button id="removePhoto" type="button" aria-label="Remove attachment">×</button></div><div class="input-box"><button id="photoButton" type="button" aria-label="Add photos or videos" title="Add photos or videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input id="photoInput" type="file" accept="image/*,video/*"><input id="messageInput" type="text" placeholder="Message Nova…" autocomplete="off" aria-label="Message Nova"><button id="voiceButton" type="button" aria-label="Voice input" title="Dictate message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button><button id="sendButton" type="button" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div><div class="composer-hint">Nova can make mistakes. Check important information.</div></div></div></main></div>
+<body><div class="app"><header class="topbar"><div class="brand"><div class="brand-mark" aria-hidden="true"></div><div class="brand-copy"><span>NOVA</span><small>PRIVATE INTELLIGENCE</small></div></div><div class="top-actions"><button class="news-button" id="newsButton" type="button">Refresh briefing</button><div class="status">ONLINE</div></div></header><aside class="sidebar"><button class="new-chat" type="button" onclick="window.location.reload()"><span class="plus" aria-hidden="true">＋</span><span>New chat</span></button><p class="side-caption">YOUR WORKSPACE</p><div class="sidebar-divider"></div><div class="side-note"><strong>Nova Core</strong>A private space for ideas, research and creation.</div></aside><main class="main-panel"><div class="conversation-head"><span class="conversation-title"><i></i><strong>New conversation</strong></span><span class="conversation-private">PRIVATE SESSION</span></div><div id="chat" class="chat" aria-live="polite"><div class="welcome"><div class="welcome-core" aria-hidden="true"></div><h1>How may I assist <span class="accent">you?</span></h1><p>Ideas, questions, plans or problems. We can begin anywhere.</p></div></div><div id="orbArea" class="orb-area" aria-hidden="true"><div class="orb"></div></div><div class="input-area"><div class="composer-wrap"><div id="photoPreview" class="preview"><img id="previewImage" alt="Selected image preview"><video id="previewVideo" controls muted playsinline hidden></video><button id="removePhoto" type="button" aria-label="Remove attachment">×</button></div><div class="input-box"><button id="photoButton" type="button" aria-label="Add photos or videos" title="Add photos or videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input id="photoInput" type="file" accept="image/*,video/*"><input id="messageInput" type="text" placeholder="Message Nova…" autocomplete="off" aria-label="Message Nova"><button id="voiceButton" type="button" aria-label="Voice input" title="Dictate message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button><button id="sendButton" type="button" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div><div class="composer-hint">Nova can make mistakes. Check important information.</div></div></div></main></div>
 <script>
 
 console.log("Nova JavaScript loaded");
@@ -959,13 +959,13 @@ console.log("Nova interface ready");
    GLOBAL NEWS BRIEFING
 ========================= */
 
-async function loadLatestNewsBriefing(showUnavailable = false) {
+async function loadLatestNewsBriefing(showUnavailable = false, forceRefresh = false) {
     if (!newsButton) return;
     newsButton.disabled = true;
     const originalLabel = newsButton.textContent;
-    newsButton.textContent = "Loading…";
+    newsButton.textContent = forceRefresh ? "Researching…" : "Loading…";
     try {
-        const response = await fetch("/news/latest", { method: "GET" });
+        const response = await fetch(forceRefresh ? "/news/refresh" : "/news/latest", { method: forceRefresh ? "POST" : "GET" });
         const data = await readApiResponse(response);
         if (!response.ok) throw new Error(data.detail || "Briefing unavailable.");
         if (data.available && data.markdown) {
@@ -981,7 +981,7 @@ async function loadLatestNewsBriefing(showUnavailable = false) {
     }
 }
 
-newsButton?.addEventListener("click", () => loadLatestNewsBriefing(true));
+newsButton?.addEventListener("click", () => loadLatestNewsBriefing(true, true));
 loadLatestNewsBriefing(false);
 </script>
 
