@@ -388,7 +388,7 @@ function addProgrammingProposal(programming) {
                 { method: "POST" }
             );
 
-            const data = await response.json();
+            const data = await readApiResponse(response);
 
             if (!response.ok) {
                 throw new Error(
@@ -417,6 +417,34 @@ function addProgrammingProposal(programming) {
     chat.scrollTop = chat.scrollHeight;
 }
     
+
+
+/* =========================
+   API RESPONSE HELPER
+========================= */
+
+async function readApiResponse(response) {
+    const raw = await response.text();
+    let data;
+
+    try {
+        data = raw ? JSON.parse(raw) : {};
+    } catch (error) {
+        const preview = raw.replace(/\s+/g, " ").slice(0, 180);
+        throw new Error(
+            "Server returned HTTP " + response.status +
+            " instead of JSON: " + (preview || "empty response")
+        );
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail || data.error || ("Request failed with HTTP " + response.status)
+        );
+    }
+
+    return data;
+}
 
 
 /* =========================
@@ -653,7 +681,7 @@ async function sendMessage() {
                             })
                         });
 
-                        const data = await response.json();
+                        const data = await readApiResponse(response);
                         if (!response.ok) {
                             throw new Error(data.detail || "Video frame analysis failed.");
                         }
@@ -672,7 +700,7 @@ async function sendMessage() {
                                 observations.join("\n\n")
                         })
                     });
-                    const summaryData = await summaryResponse.json();
+                    const summaryData = await readApiResponse(summaryResponse);
                     if (!summaryResponse.ok) {
                         throw new Error(summaryData.detail || "Video summary failed.");
                     }
@@ -687,7 +715,7 @@ async function sendMessage() {
                             image: imageData
                         })
                     });
-                    const data = await response.json();
+                    const data = await readApiResponse(response);
                     if (!response.ok) {
                         throw new Error(data.detail || "Vision request failed.");
                     }
@@ -736,7 +764,7 @@ async function sendMessage() {
 
 
         const data =
-            await response.json();
+            await readApiResponse(response);
 
 
         if (!response.ok) {
@@ -865,3 +893,4 @@ console.log("Nova interface ready");
 
 </body>
 </html>
+
