@@ -163,13 +163,19 @@ def generate_global_news_briefing(client, model, previous_briefing=None):
             {"role": "user", "content": prompt}
         ],
         temperature=0.2,
-        max_completion_tokens=1100
+        max_completion_tokens=1100,
+        response_format={"type": "json_object"}
     )
     raw = response.choices[0].message.content or ""
     start, end = raw.find("{"), raw.rfind("}")
     if start < 0 or end <= start:
+        print("News editor response preview:", raw[:700])
         raise RuntimeError("The news editor returned an invalid structured response.")
-    data = json.loads(raw[start:end + 1])
+    try:
+        data = json.loads(raw[start:end + 1])
+    except json.JSONDecodeError:
+        print("News editor JSON preview:", raw[:700])
+        raise RuntimeError("The news editor returned malformed JSON.")
     by_id = {item["id"]: item for item in indexed}
 
     def resolve_sources(source_ids):
