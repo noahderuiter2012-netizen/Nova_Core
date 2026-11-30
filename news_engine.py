@@ -164,8 +164,7 @@ def generate_global_news_briefing(client, model, previous_briefing=None):
             {"role": "user", "content": prompt}
         ],
         temperature=0.2,
-        max_completion_tokens=2000,
-        extra_body={"reasoning_effort": "low", "include_reasoning": False}
+        max_tokens=1200
     )
     raw = response.choices[0].message.content or ""
     if not raw.strip():
