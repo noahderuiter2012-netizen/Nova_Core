@@ -51,7 +51,7 @@ def _child_text(element, names):
 def _clean(value):
     value = html.unescape(value or "")
     value = re.sub(r"<[^>]+>", " ", value)
-    return re.sub(r"\s+", " ", value).strip()[:200]
+    return re.sub(r"\s+", " ", value).strip()[:160]
 
 
 def _read_feed(publisher, feed_url):
@@ -104,11 +104,11 @@ def _unique_candidates(items):
     # Round-robin across publishers so the prompt is not dominated by the
     # first feeds in the list and includes a genuinely international spread.
     selected = []
-    while len(selected) < 40 and any(groups.values()):
+    while len(selected) < 32 and any(groups.values()):
         for domain in list(groups):
             if groups[domain]:
                 selected.append(groups[domain].pop(0))
-                if len(selected) >= 40:
+                if len(selected) >= 32:
                     break
     return selected
 
@@ -164,8 +164,8 @@ def generate_global_news_briefing(client, model, previous_briefing=None):
             {"role": "user", "content": prompt}
         ],
         temperature=0.2,
-        max_completion_tokens=1200,
-        extra_body={"reasoning_effort": "medium", "include_reasoning": False}
+        max_completion_tokens=2000,
+        extra_body={"reasoning_effort": "low", "include_reasoning": False}
     )
     raw = response.choices[0].message.content or ""
     if not raw.strip():
