@@ -30,6 +30,8 @@ app = FastAPI(title="Nova Core")
 # ============================================================
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+NOVA_IMAGE_MODEL = os.getenv("NOVA_IMAGE_MODEL", "gpt-image-2.6-flare")
 NOVA_CHAT_MODEL = os.getenv("NOVA_CHAT_MODEL", "openai/gpt-oss-20b")
 HF_TOKEN = os.getenv("HF_TOKEN")
 NOVA_VISION_PROVIDER = os.getenv("NOVA_VISION_PROVIDER", "disabled").strip().lower()
@@ -54,6 +56,9 @@ client = OpenAI(
     base_url="https://api.groq.com/openai/v1",
     api_key=GROQ_API_KEY
 )
+
+# Image generation uses a separate provider key; it is optional until configured.
+image_client = OpenAI(api_key=OPENAI_API_KEY) if OPENAI_API_KEY else None
 
 # Vision is opt-in. The default is disabled so Nova cannot unexpectedly
 # send images to a provider that may charge for inference.
@@ -100,6 +105,10 @@ class ChatMessage(BaseModel):
 class VisionMessage(BaseModel):
     message: str
     image: str
+
+
+class ImageGenerationRequest(BaseModel):
+    prompt: str
 
 
 class AuthRequest(BaseModel):
@@ -2349,6 +2358,46 @@ def nova_manifest():
         }),
         media_type="application/manifest+json"
     )
+
+
+# ============================================================
+# IMAGE GENERATION
+# ============================================================
+
+@app.post("/images/generate")
+def generate_image(data: ImageGenerationRequest, request: Request):
+    require_access(request)
+
+    prompt = data.prompt.strip()
+    if not prompt:
+        raise HTTPException(status_code=400, detail="Describe the image you want Nova to create.")
+    if len(prompt) > 12000:
+        raise HTTPException(status_code=400, detail="The image prompt is too long. Please shorten it.")
+    if image_client is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Image generation is not configured yet. An account administrator must add OPENAI_API_KEY in Nova's hosting environment."
+        )
+
+    try:
+        result = image_client.images.generate(
+            model=NOVA_IMAGE_MODEL,
+            prompt=prompt,
+            size="1024x1024",
+            n=1,
+            output_format="png"
+        )
+        image_data = result.data[0].b64_json if result.data else None
+        if not image_data:
+            raise RuntimeError("The image provider returned no image data.")
+        return {
+            "success": True,
+            "model": NOVA_IMAGE_MODEL,
+            "image": "data:image/png;base64," + image_data
+        }
+    except Exception as error:
+        print("Image generation error:", type(error).__name__, str(error))
+        raise HTTPException(status_code=502, detail="Nova couldn't generate that image. Please try again later.")
 
 
 # ============================================================
