@@ -1,0 +1,36 @@
+name: Nova Daily Global News
+
+on:
+  schedule:
+    # The timezone guard selects 06:00 in Amsterdam across CET and CEST.
+    # GitHub scheduled jobs may start a little late.
+    - cron: "0 4 * * *"
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  morning-briefing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Netherlands local time
+        id: localtime
+        run: |
+          HOUR="$(TZ=Europe/Amsterdam date +%H)"
+          if [ "$HOUR" = "06" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger Nova news briefing
+        if: steps.localtime.outputs.run == 'true'
+        env:
+          NOVA_NEWS_CRON_KEY: ${{ secrets.NOVA_NEWS_CRON_KEY }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --header "X-Nova-News-Key: $NOVA_NEWS_CRON_KEY" \
+            https://novacore-lnlf.onrender.com/news/run
