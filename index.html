@@ -290,6 +290,227 @@ const orbArea =
 const newsButton = document.getElementById("newsButton");
 const notificationButton = document.getElementById("notificationButton");
 
+const memoryButton = document.getElementById("memoryButton");
+const memoryOverlay = document.getElementById("memoryOverlay");
+const memoryClose = document.getElementById("memoryClose");
+const memoryList = document.getElementById("memoryList");
+const memoryStatus = document.getElementById("memoryStatus");
+const memoryForm = document.getElementById("memoryForm");
+const memoryFormTitle = document.getElementById("memoryFormTitle");
+const memoryKeyInput = document.getElementById("memoryKey");
+const memoryValueInput = document.getElementById("memoryValue");
+const memorySave = document.getElementById("memorySave");
+const memoryCancel = document.getElementById("memoryCancel");
+
+let editingMemoryKey = null;
+let memoryEntries = [];
+
+function setMemoryStatus(message, isError = false) {
+    memoryStatus.textContent = message;
+    memoryStatus.style.color = isError ? "#e9a49a" : "var(--muted)";
+}
+
+function resetMemoryForm() {
+    editingMemoryKey = null;
+    memoryForm.reset();
+    memoryKeyInput.disabled = false;
+    memoryFormTitle.textContent = "Add a memory";
+    memorySave.textContent = "Save memory";
+    memoryCancel.hidden = true;
+}
+
+async function memoryRequest(url, options = {}) {
+    const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options,
+        headers: {
+            ...(options.headers || {}),
+            ...(options.body ? { "Content-Type": "application/json" } : {})
+        }
+    });
+
+    let data = {};
+    try {
+        data = await response.json();
+    } catch (_) {
+        // Preserve the HTTP status when the server does not return JSON.
+    }
+    if (!response.ok) {
+        throw new Error(data.detail || "Memory request failed (" + response.status + ").");
+    }
+    return data;
+}
+
+function renderMemoryEntries() {
+    memoryList.replaceChildren();
+
+    if (!memoryEntries.length) {
+        const empty = document.createElement("div");
+        empty.className = "memory-empty";
+        empty.textContent = "No saved memories yet. Add something useful for Nova to retain.";
+        memoryList.appendChild(empty);
+        return;
+    }
+
+    memoryEntries.forEach((entry) => {
+        const item = document.createElement("article");
+        item.className = "memory-item";
+
+        const key = document.createElement("div");
+        key.className = "memory-key";
+        key.textContent = entry.memory_key || "unnamed memory";
+
+        const value = document.createElement("p");
+        value.className = "memory-value";
+        value.textContent = entry.memory_value || "";
+
+        if (entry.sensitive) {
+            const warning = document.createElement("div");
+            warning.className = "memory-warning";
+            warning.textContent = "Sensitive legacy entry — not used by Nova";
+            item.append(key, warning, value);
+        } else {
+            item.append(key, value);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "memory-actions";
+
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "Edit";
+        edit.disabled = Boolean(entry.sensitive);
+        if (entry.sensitive) {
+            edit.title = "Sensitive entries can be deleted, but not edited.";
+        }
+        edit.onclick = () => {
+            editingMemoryKey = entry.memory_key;
+            memoryKeyInput.value = entry.memory_key.replace(/^manual_/, "");
+            memoryKeyInput.disabled = true;
+            memoryValueInput.value = entry.memory_value || "";
+            memoryFormTitle.textContent = "Edit memory";
+            memorySave.textContent = "Save changes";
+            memoryCancel.hidden = false;
+            memoryValueInput.focus();
+            memoryForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "memory-delete";
+        remove.textContent = "Delete";
+        remove.onclick = async () => {
+            if (!window.confirm("Delete the memory '" + entry.memory_key + "'? This cannot be undone.")) return;
+            remove.disabled = true;
+            try {
+                await memoryRequest("/memory/" + encodeURIComponent(entry.memory_key), {
+                    method: "DELETE"
+                });
+                memoryEntries = memoryEntries.filter(
+                    candidate => candidate.memory_key !== entry.memory_key
+                );
+                if (editingMemoryKey === entry.memory_key) resetMemoryForm();
+                renderMemoryEntries();
+                setMemoryStatus("Memory deleted.");
+            } catch (error) {
+                setMemoryStatus(error.message, true);
+                remove.disabled = false;
+            }
+        };
+
+        actions.append(edit, remove);
+        item.appendChild(actions);
+        memoryList.appendChild(item);
+    });
+}
+
+async function loadMemories() {
+    memoryList.replaceChildren();
+    const loading = document.createElement("div");
+    loading.className = "memory-empty";
+    loading.textContent = "Loading saved memories…";
+    memoryList.appendChild(loading);
+    setMemoryStatus("");
+
+    try {
+        const data = await memoryRequest("/memory");
+        memoryEntries = Array.isArray(data.memories) ? data.memories : [];
+        renderMemoryEntries();
+        setMemoryStatus(data.count + " saved entr" + (data.count === 1 ? "y" : "ies") + ".");
+    } catch (error) {
+        memoryEntries = [];
+        memoryList.replaceChildren();
+        const failure = document.createElement("div");
+        failure.className = "memory-empty";
+        failure.textContent = error.message + " Check that you're signed in and persistent memory is configured.";
+        memoryList.appendChild(failure);
+        setMemoryStatus("Could not load memories.", true);
+    }
+}
+
+function openMemoryManager() {
+    memoryOverlay.classList.add("open");
+    document.body.style.overflow = "hidden";
+    loadMemories();
+    memoryClose.focus();
+}
+
+function closeMemoryManager() {
+    memoryOverlay.classList.remove("open");
+    document.body.style.overflow = "";
+    resetMemoryForm();
+    memoryButton.focus();
+}
+
+memoryButton?.addEventListener("click", openMemoryManager);
+memoryClose?.addEventListener("click", closeMemoryManager);
+memoryCancel?.addEventListener("click", resetMemoryForm);
+memoryOverlay?.addEventListener("click", (event) => {
+    if (event.target === memoryOverlay) closeMemoryManager();
+});
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && memoryOverlay.classList.contains("open")) {
+        closeMemoryManager();
+    }
+});
+
+memoryForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const value = memoryValueInput.value.trim();
+    const key = memoryKeyInput.value.trim();
+    if (!key || !value) {
+        setMemoryStatus("Enter both a memory name and its content.", true);
+        return;
+    }
+
+    const wasEditing = Boolean(editingMemoryKey);
+    memorySave.disabled = true;
+    setMemoryStatus(wasEditing ? "Updating memory…" : "Saving memory…");
+
+    try {
+        if (wasEditing) {
+            await memoryRequest("/memory/" + encodeURIComponent(editingMemoryKey), {
+                method: "PUT",
+                body: JSON.stringify({ memory_value: value })
+            });
+        } else {
+            await memoryRequest("/memory", {
+                method: "POST",
+                body: JSON.stringify({ memory_key: key, memory_value: value })
+            });
+        }
+
+        resetMemoryForm();
+        await loadMemories();
+        setMemoryStatus(wasEditing ? "Memory updated." : "Memory saved.");
+    } catch (error) {
+        setMemoryStatus(error.message, true);
+    } finally {
+        memorySave.disabled = false;
+    }
+});
+
 
 let selectedMedia = null;
 
