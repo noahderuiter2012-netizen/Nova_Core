@@ -307,7 +307,7 @@ def is_sensitive_memory_candidate(key: str, value: str):
         "doctor", "hospital", "therapy", "gender identity"
     )
     if any(
-        re.search(r"(?<!\\w)" + re.escape(term) + r"(?!\\w)", combined)
+        re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", combined)
         for term in blocked_terms
     ):
         return True
