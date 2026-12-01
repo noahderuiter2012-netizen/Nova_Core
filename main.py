@@ -380,10 +380,16 @@ def is_sensitive_memory_candidate(key: str, value: str):
         "health", "medical", "diagnosis", "medication", "symptom",
         "address", "phone", "email", "school", "date of birth",
         "birthday", "religion", "political", "sexual", "bank",
-        "credit card", "financial account", "precise location"
+        "credit card", "financial account", "precise location",
+        "weight", "height", "blood", "anxiety", "depression",
+        "mental health", "disability", "allergy", "doctor",
+        "hospital", "therapy", "diagnosis", "gender identity"
     )
 
     if any(term in combined for term in blocked_terms):
+        return True
+
+    if re.search(r"\b(?:i am|i'm)\s+\d{1,2}\b", value.lower()):
         return True
 
     if re.search(r"\b\S+@\S+\.\S+\b", value):
