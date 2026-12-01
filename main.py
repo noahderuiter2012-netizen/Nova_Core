@@ -274,10 +274,20 @@ def get_noah_memory():
             .execute()
         )
 
-        return result.data or []
+        memories = result.data or []
+
+        # Do not expose legacy entries that match the sensitive-data filter
+        # to Nova's prompt or the memory-management API.
+        return [
+            memory for memory in memories
+            if not is_sensitive_memory_candidate(
+                str(memory.get("memory_key", "")),
+                str(memory.get("memory_value", ""))
+            )
+        ]
 
     except Exception as error:
-        print("Memory read error:", error)
+        print("Memory read error:", type(error).__name__)
         return []
 
 
