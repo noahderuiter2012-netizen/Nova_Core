@@ -88,6 +88,12 @@ class ConfirmationRequest(BaseModel):
     confirmation_id: str
 
 
+
+class MemoryWriteRequest(BaseModel):
+    memory_key: str
+    memory_value: str
+
+
 # ============================================================
 # SHORT-TERM CONVERSATION MEMORY
 # ============================================================
@@ -321,6 +327,88 @@ def save_memory(
     except Exception as error:
         print("Memory save error:", error)
         return False
+
+
+def validate_memory_input(memory_key: str, memory_value: str):
+    """Validate a memory before it is stored or changed."""
+    key = re.sub(r"[^a-zA-Z0-9_]+", "_", memory_key.strip()).strip("_").lower()
+    value = memory_value.strip()
+
+    if not key or len(key) > 80:
+        raise HTTPException(status_code=400, detail="Memory key must be 1–80 letters, numbers, or underscores.")
+
+    if not value or len(value) > 500:
+        raise HTTPException(status_code=400, detail="Memory value must be 1–500 characters.")
+
+    if is_sensitive_memory_candidate(key, value):
+        raise HTTPException(
+            status_code=400,
+            detail="Nova does not store passwords, contact details, precise location, health information, or other sensitive personal data."
+        )
+
+    return key, value
+
+
+def update_saved_memory(memory_key: str, memory_value: str):
+    if not supabase:
+        raise HTTPException(status_code=503, detail="Persistent memory is not configured.")
+
+    try:
+        result = (
+            supabase.table("nova_memory")
+            .select("id")
+            .eq("user_id", "noah")
+            .eq("memory_key", memory_key)
+            .execute()
+        )
+
+        if not result.data:
+            raise HTTPException(status_code=404, detail="That memory was not found.")
+
+        (
+            supabase.table("nova_memory")
+            .update({"memory_value": memory_value})
+            .eq("user_id", "noah")
+            .eq("memory_key", memory_key)
+            .execute()
+        )
+        return True
+    except HTTPException:
+        raise
+    except Exception as error:
+        print("Memory update error:", type(error).__name__)
+        raise HTTPException(status_code=503, detail="Nova could not update persistent memory right now.")
+
+
+def delete_saved_memory(memory_key: str):
+    if not supabase:
+        raise HTTPException(status_code=503, detail="Persistent memory is not configured.")
+
+    try:
+        result = (
+            supabase.table("nova_memory")
+            .select("id")
+            .eq("user_id", "noah")
+            .eq("memory_key", memory_key)
+            .execute()
+        )
+
+        if not result.data:
+            raise HTTPException(status_code=404, detail="That memory was not found.")
+
+        (
+            supabase.table("nova_memory")
+            .delete()
+            .eq("user_id", "noah")
+            .eq("memory_key", memory_key)
+            .execute()
+        )
+        return True
+    except HTTPException:
+        raise
+    except Exception as error:
+        print("Memory delete error:", type(error).__name__)
+        raise HTTPException(status_code=503, detail="Nova could not delete that memory right now.")
 
 
 def extract_memory(message: str):
@@ -1850,6 +1938,64 @@ def memory_test(
         "status": "ok",
         "memories": memories,
         "count": len(memories)
+    }
+
+
+
+@app.post("/memory")
+def memory_create(
+    data: MemoryWriteRequest,
+    request: Request
+):
+    require_access(request)
+
+    key, value = validate_memory_input(data.memory_key, data.memory_value)
+    saved = save_memory(f"manual_{key}", value)
+
+    if not saved:
+        raise HTTPException(status_code=503, detail="Nova could not save that memory right now.")
+
+    return {
+        "status": "saved",
+        "memory_key": f"manual_{key}",
+        "memory_value": value
+    }
+
+
+@app.put("/memory/{memory_key}")
+def memory_update(
+    memory_key: str,
+    data: MemoryWriteRequest,
+    request: Request
+):
+    require_access(request)
+
+    requested_key, value = validate_memory_input(memory_key, data.memory_value)
+    update_saved_memory(requested_key, value)
+
+    return {
+        "status": "updated",
+        "memory_key": requested_key,
+        "memory_value": value
+    }
+
+
+@app.delete("/memory/{memory_key}")
+def memory_delete(
+    memory_key: str,
+    request: Request
+):
+    require_access(request)
+
+    key = memory_key.strip()
+    if not key or len(key) > 80:
+        raise HTTPException(status_code=400, detail="Invalid memory key.")
+
+    delete_saved_memory(key)
+
+    return {
+        "status": "deleted",
+        "memory_key": key
     }
 
 # ============================================================
