@@ -123,6 +123,15 @@ class PushSubscriptionRequest(BaseModel):
     subscription: dict
 
 
+class MemoryWriteRequest(BaseModel):
+    memory_key: str
+    memory_value: str
+
+
+class MemoryValueRequest(BaseModel):
+    memory_value: str
+
+
 # ============================================================
 # SHORT-TERM CONVERSATION MEMORY
 # ============================================================
@@ -285,7 +294,32 @@ def require_developer(request: Request):
 # MEMORY
 # ============================================================
 
-def get_noah_memory():
+def is_sensitive_memory_candidate(key: str, value: str):
+    combined = f"{key} {value}".lower()
+    blocked_terms = (
+        "password", "passcode", "api key", "token", "secret",
+        "health", "medical", "diagnosis", "medication", "symptom",
+        "address", "phone", "email", "school", "date of birth",
+        "birthday", "age", "born", "name", "religion", "political",
+        "sexual", "bank", "credit card", "financial account",
+        "precise location", "weight", "height", "blood", "anxiety",
+        "depression", "mental health", "disability", "allergy",
+        "doctor", "hospital", "therapy", "gender identity"
+    )
+    if any(term in combined for term in blocked_terms):
+        return True
+    if re.search(r"\b(?:i am|i'm)\s+\d{1,2}\b", value.lower()):
+        return True
+    if re.search(r"\bmy name is\b|\b\d{1,2}\s+years? old\b", value.lower()):
+        return True
+    if re.search(r"\b\S+@\S+\.\S+\b", value):
+        return True
+    if re.search(r"\b\d{7,}\b", value):
+        return True
+    return False
+
+
+def get_noah_memory(include_sensitive: bool = False):
     if not supabase:
         return []
 
@@ -298,10 +332,19 @@ def get_noah_memory():
             .execute()
         )
 
-        return result.data or []
+        memories = result.data or []
+        if include_sensitive:
+            return memories
+        return [
+            memory for memory in memories
+            if not is_sensitive_memory_candidate(
+                str(memory.get("memory_key", "")),
+                str(memory.get("memory_value", ""))
+            )
+        ]
 
     except Exception as error:
-        print("Memory read error:", error)
+        print("Memory read error:", type(error).__name__)
         return []
 
 
@@ -356,6 +399,73 @@ def save_memory(
     except Exception as error:
         print("Memory save error:", error)
         return False
+
+
+def validate_memory_input(memory_key: str, memory_value: str):
+    key = re.sub(r"[^a-zA-Z0-9_]+", "_", memory_key.strip()).strip("_").lower()
+    value = memory_value.strip()
+    if not key or len(key) > 80:
+        raise HTTPException(status_code=400, detail="Memory name must be 1–80 letters, numbers, or underscores.")
+    if not value or len(value) > 500:
+        raise HTTPException(status_code=400, detail="Memory content must be 1–500 characters.")
+    if is_sensitive_memory_candidate(key, value):
+        raise HTTPException(
+            status_code=400,
+            detail="Nova does not store passwords, contact details, precise location, age or identity details, health information, or other sensitive personal data."
+        )
+    return key, value
+
+
+def update_saved_memory(memory_key: str, memory_value: str):
+    if not supabase:
+        raise HTTPException(status_code=503, detail="Persistent memory is not configured.")
+    try:
+        existing = (
+            supabase.table("nova_memory")
+            .select("id")
+            .eq("user_id", "noah")
+            .eq("memory_key", memory_key)
+            .execute()
+        )
+        if not existing.data:
+            raise HTTPException(status_code=404, detail="That memory was not found.")
+        (
+            supabase.table("nova_memory")
+            .update({"memory_value": memory_value})
+            .eq("id", existing.data[0]["id"])
+            .execute()
+        )
+    except HTTPException:
+        raise
+    except Exception as error:
+        print("Memory update error:", type(error).__name__)
+        raise HTTPException(status_code=503, detail="Nova could not update persistent memory right now.")
+
+
+def delete_saved_memory(memory_key: str):
+    if not supabase:
+        raise HTTPException(status_code=503, detail="Persistent memory is not configured.")
+    try:
+        existing = (
+            supabase.table("nova_memory")
+            .select("id")
+            .eq("user_id", "noah")
+            .eq("memory_key", memory_key)
+            .execute()
+        )
+        if not existing.data:
+            raise HTTPException(status_code=404, detail="That memory was not found.")
+        (
+            supabase.table("nova_memory")
+            .delete()
+            .eq("id", existing.data[0]["id"])
+            .execute()
+        )
+    except HTTPException:
+        raise
+    except Exception as error:
+        print("Memory delete error:", type(error).__name__)
+        raise HTTPException(status_code=503, detail="Nova could not delete that memory right now.")
 
 
 def extract_memory(message: str):
@@ -1631,7 +1741,12 @@ def memory_status(
 ):
     require_access(request)
 
-    memories = get_noah_memory()
+    memories = get_noah_memory(include_sensitive=True)
+    for memory in memories:
+        memory["sensitive"] = is_sensitive_memory_candidate(
+            str(memory.get("memory_key", "")),
+            str(memory.get("memory_value", ""))
+        )
 
     return {
         "memories": memories,
@@ -1652,6 +1767,43 @@ def memory_test(
         "memories": memories,
         "count": len(memories)
     }
+
+
+@app.post("/memory")
+def memory_create(
+    data: MemoryWriteRequest,
+    request: Request
+):
+    require_access(request)
+    key, value = validate_memory_input(data.memory_key, data.memory_value)
+    memory_key = f"manual_{key}"
+    if not save_memory(memory_key, value):
+        raise HTTPException(status_code=503, detail="Nova could not save that memory right now.")
+    return {"status": "saved", "memory_key": memory_key, "memory_value": value}
+
+
+@app.put("/memory/{memory_key}")
+def memory_update(
+    memory_key: str,
+    data: MemoryValueRequest,
+    request: Request
+):
+    require_access(request)
+    key, value = validate_memory_input(memory_key, data.memory_value)
+    update_saved_memory(key, value)
+    return {"status": "updated", "memory_key": key, "memory_value": value}
+
+
+@app.delete("/memory/{memory_key}")
+def memory_delete(
+    memory_key: str,
+    request: Request
+):
+    require_access(request)
+    if not memory_key or len(memory_key) > 80:
+        raise HTTPException(status_code=400, detail="Invalid memory name.")
+    delete_saved_memory(memory_key)
+    return {"status": "deleted", "memory_key": memory_key}
 
 # ============================================================
 # VISION MODELS
