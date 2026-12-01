@@ -1888,6 +1888,24 @@ def memory_delete(
     delete_saved_memory(memory_key)
     return {"status": "deleted", "memory_key": memory_key}
 
+
+@app.delete("/memory")
+def memory_clear_all(request: Request):
+    require_access(request)
+    if not supabase:
+        raise HTTPException(status_code=503, detail="Persistent memory is not configured.")
+    try:
+        (
+            supabase.table("nova_memory")
+            .delete()
+            .eq("user_id", "noah")
+            .execute()
+        )
+        return {"status": "cleared"}
+    except Exception as error:
+        print("Memory clear error:", type(error).__name__)
+        raise HTTPException(status_code=503, detail="Nova could not clear persistent memory right now.")
+
 # ============================================================
 # VISION MODELS
 # ============================================================
