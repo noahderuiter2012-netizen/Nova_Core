@@ -63,7 +63,7 @@ def search_web(query: str, max_results: int = 6) -> dict:
     try:
         from ddgs import DDGS
 
-        raw_results = DDGS().text(
+        raw_results = DDGS(timeout=12).text(
             query,
             max_results=max(1, min(int(max_results), 6)),
             safesearch="moderate",
