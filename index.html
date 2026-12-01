@@ -52,6 +52,7 @@
             overflow-y: auto;
             padding: 20px;
             padding-bottom: 130px;
+            scroll-behavior: smooth;
         }
 
         .message {
@@ -61,6 +62,34 @@
             border-radius: 15px;
             line-height: 1.5;
             white-space: pre-wrap;
+        }
+
+        /* The newest Nova response remains visible at the top of the chat. */
+        .message.nova.latest-response {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            border: 1px solid rgba(103, 223, 255, 0.22);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            background: rgba(8, 22, 40, 0.97);
+            backdrop-filter: blur(12px);
+        }
+
+        .message.nova.is-typing::after {
+            content: "▋";
+            display: inline-block;
+            margin-left: 3px;
+            color: #67dfff;
+            animation: nova-caret 0.8s steps(2, start) infinite;
+        }
+
+        @keyframes nova-caret {
+            to { visibility: hidden; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .chat { scroll-behavior: auto; }
+            .message.nova.is-typing::after { animation: none; }
         }
 
         .user {
@@ -323,14 +352,60 @@ function addMessage(text, type) {
     element.className =
         "message " + type;
 
-    element.textContent =
-        text;
+    if (type === "nova") {
+        const previousLatest = chat.querySelector(
+            ".message.nova.latest-response"
+        );
 
+        if (previousLatest) {
+            previousLatest.classList.remove("latest-response");
+        }
+
+        element.classList.add("latest-response");
+        element.setAttribute("aria-live", "polite");
+        element.setAttribute("aria-atomic", "true");
+        element.classList.add("is-typing");
+        chat.prepend(element);
+        animateNovaText(element, text);
+        chat.scrollTop = 0;
+        return element;
+    }
+
+    element.textContent = text;
     chat.appendChild(element);
+    chat.scrollTop = chat.scrollHeight;
+    return element;
+}
 
-    chat.scrollTop =
-        chat.scrollHeight;
-} 
+/* Reveal Nova's answer progressively without delaying the actual AI response. */
+function animateNovaText(element, text) {
+    const content = String(text ?? "");
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (reducedMotion || content.length > 12000) {
+        element.textContent = content;
+        element.classList.remove("is-typing");
+        return;
+    }
+
+    let position = 0;
+    const step = Math.max(2, Math.ceil(content.length / 900));
+
+    function revealNext() {
+        position = Math.min(position + step, content.length);
+        element.textContent = content.slice(0, position);
+
+        if (position < content.length) {
+            window.setTimeout(revealNext, 12);
+        } else {
+            element.classList.remove("is-typing");
+        }
+    }
+
+    revealNext();
+}
 function addProgrammingProposal(programming) {
     const proposal = programming?.proposal;
     if (!proposal?.proposal_id) return;
