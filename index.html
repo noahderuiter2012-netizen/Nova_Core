@@ -314,6 +314,16 @@
             overflow-wrap: anywhere;
         }
 
+        .memory-warning {
+            display: inline-block;
+            margin: 0 0 8px;
+            padding: 3px 7px;
+            border-radius: 6px;
+            color: #ffd28b;
+            background: rgba(180, 110, 25, 0.16);
+            font-size: 11px;
+        }
+
         .memory-value {
             margin: 0 0 12px;
             color: #edf7ff;
@@ -610,12 +620,25 @@ function renderMemoryEntries() {
         value.className = "memory-value";
         value.textContent = entry.memory_value || "";
 
+        if (entry.sensitive) {
+            const warning = document.createElement("div");
+            warning.className = "memory-warning";
+            warning.textContent = "Sensitive legacy entry — not used by Nova";
+            item.append(key, warning, value);
+        } else {
+            item.append(key, value);
+        }
+
         const actions = document.createElement("div");
         actions.className = "memory-actions";
 
         const edit = document.createElement("button");
         edit.type = "button";
         edit.textContent = "Edit";
+        edit.disabled = Boolean(entry.sensitive);
+        if (entry.sensitive) {
+            edit.title = "Sensitive entries can be deleted, but not edited.";
+        }
         edit.onclick = () => {
             editingMemoryKey = entry.memory_key;
             memoryKeyInput.value = entry.memory_key.replace(/^manual_/, "");
