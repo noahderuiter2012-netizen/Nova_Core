@@ -88,6 +88,8 @@ button,input{font:inherit}
 .memory-form input:focus,.memory-form textarea:focus{border-color:rgba(228,207,170,.65)}
 .memory-form input:disabled{opacity:.6}
 .memory-close{width:34px;height:34px;padding:0;font-size:20px}
+.memory-clear{width:auto;height:34px;padding:0 10px;border:1px solid rgba(216,139,128,.22);border-radius:8px;background:rgba(180,55,65,.10);color:#e9a49a;font-size:10px;cursor:pointer}
+.memory-clear:disabled{opacity:.35;cursor:not-allowed}
 .memory-close:hover,.memory-actions button:hover,.memory-form button:hover{background:rgba(201,170,117,.16)}
 @media(max-width:780px){
  .top-actions{gap:7px}.memory-button,.news-button,.notify-button{padding:0 8px;font-size:9px}
@@ -233,7 +235,10 @@ input[type=text]::placeholder{color:#777064}
     <h2 id="memoryTitle">Memory Manager</h2>
     <div class="memory-subtitle">Review and manage what Nova keeps for future conversations.</div>
    </div>
-   <button id="memoryClose" class="memory-close" type="button" aria-label="Close memory manager">×</button>
+   <div class="memory-heading-actions">
+    <button id="memoryClearAll" class="memory-clear" type="button">Clear all</button>
+    <button id="memoryClose" class="memory-close" type="button" aria-label="Close memory manager">×</button>
+   </div>
   </div>
   <div id="memoryStatus" class="memory-status" role="status" aria-live="polite"></div>
   <div id="memoryList" class="memory-list"><div class="memory-empty">Open Memory Manager to load saved entries.</div></div>
@@ -298,6 +303,7 @@ const notificationButton = document.getElementById("notificationButton");
 const memoryButton = document.getElementById("memoryButton");
 const memoryOverlay = document.getElementById("memoryOverlay");
 const memoryClose = document.getElementById("memoryClose");
+const memoryClearAll = document.getElementById("memoryClearAll");
 const memoryList = document.getElementById("memoryList");
 const memoryStatus = document.getElementById("memoryStatus");
 const memoryForm = document.getElementById("memoryForm");
@@ -348,6 +354,7 @@ async function memoryRequest(url, options = {}) {
 
 function renderMemoryEntries() {
     memoryList.replaceChildren();
+    if (memoryClearAll) memoryClearAll.disabled = memoryEntries.length === 0;
 
     if (!memoryEntries.length) {
         const empty = document.createElement("div");
@@ -470,6 +477,23 @@ function closeMemoryManager() {
 memoryButton?.addEventListener("click", openMemoryManager);
 memoryClose?.addEventListener("click", closeMemoryManager);
 memoryCancel?.addEventListener("click", resetMemoryForm);
+memoryClearAll?.addEventListener("click", async () => {
+    if (!memoryEntries.length) return;
+    if (!window.confirm("Delete every saved memory? This cannot be undone.")) return;
+
+    memoryClearAll.disabled = true;
+    setMemoryStatus("Clearing saved memories…");
+    try {
+        await memoryRequest("/memory", { method: "DELETE" });
+        memoryEntries = [];
+        resetMemoryForm();
+        renderMemoryEntries();
+        setMemoryStatus("All saved memories were deleted.");
+    } catch (error) {
+        setMemoryStatus(error.message, true);
+        memoryClearAll.disabled = false;
+    }
+});
 memoryOverlay?.addEventListener("click", (event) => {
     if (event.target === memoryOverlay) closeMemoryManager();
 });
