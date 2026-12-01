@@ -94,6 +94,11 @@ class MemoryWriteRequest(BaseModel):
     memory_value: str
 
 
+
+class MemoryValueRequest(BaseModel):
+    memory_value: str
+
+
 # ============================================================
 # SHORT-TERM CONVERSATION MEMORY
 # ============================================================
@@ -1965,7 +1970,7 @@ def memory_create(
 @app.put("/memory/{memory_key}")
 def memory_update(
     memory_key: str,
-    data: MemoryWriteRequest,
+    data: MemoryValueRequest,
     request: Request
 ):
     require_access(request)
