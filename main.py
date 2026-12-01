@@ -1729,8 +1729,6 @@ Noah is the user.
             reply
         )
 
-        automatically_extract_memories(message)
-
         return {
             "reply": reply,
             "plan": plan,
