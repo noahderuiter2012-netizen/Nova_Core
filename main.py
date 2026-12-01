@@ -1298,8 +1298,10 @@ def chat(
                     "Understood, Noah. "
                     "I've saved that to your Nova memory."
                 )
-
-            else:
+            elif not is_sensitive_memory_candidate(
+                memory["memory_key"],
+                memory["memory_value"]
+            ):
                 reply = (
                     "Understood, Noah. "
                     "I couldn't save that to persistent memory "
@@ -1350,8 +1352,6 @@ def chat(
             "assistant",
             reply
         )
-
-        automatically_extract_memories(message)
 
         return {
             "reply": reply,
@@ -1722,6 +1722,8 @@ Noah is the user.
             "assistant",
             reply
         )
+
+        automatically_extract_memories(message)
 
         return {
             "reply": reply,
