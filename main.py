@@ -493,9 +493,50 @@ def call_ai_with_retry(ai_client, **kwargs):
 
 
 def explain_ai_failure(error):
-    """Give the user a clear, honest explanation without exposing secrets."""
+    """Ask Nova to explain the failure; use a truthful fallback if unavailable."""
     error_type = type(error).__name__
     status_code = getattr(error, "status_code", None)
+
+    # Give Nova one chance to explain the failure conversationally.
+    # Only send safe diagnostic labels, never raw provider messages or secrets.
+    try:
+        explanation_response = call_ai_with_retry(
+            client,
+            model="openai/gpt-oss-20b",
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "You are Nova. Explain a failed request in your own "
+                        "clear, natural words. Use only the diagnostic facts "
+                        "provided. Do not guess, claim the issue is fixed, "
+                        "or reveal credentials. Briefly explain what happened "
+                        "and the next useful step. No headings or bullet points."
+                    )
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        f"The request failed after one retry. "
+                        f"Error type: {error_type}. "
+                        f"HTTP status: {status_code if status_code is not None else 'unavailable'}."
+                    )
+                }
+            ],
+            max_tokens=180
+        )
+        explanation = (
+            explanation_response.choices[0].message.content or ""
+        ).strip()
+
+        if explanation:
+            return explanation
+
+    except Exception as explanation_error:
+        print(
+            "Nova failure explanation unavailable:",
+            type(explanation_error).__name__
+        )
 
     if error_type == "RateLimitError" or status_code == 429:
         return (
