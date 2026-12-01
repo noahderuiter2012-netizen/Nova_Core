@@ -675,7 +675,7 @@ function renderMemoryEntries() {
         };
 
         actions.append(edit, remove);
-        item.append(key, value, actions);
+        item.appendChild(actions);
         memoryList.appendChild(item);
     });
 }
