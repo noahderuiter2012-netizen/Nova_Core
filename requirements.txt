@@ -4,3 +4,4 @@ pydantic
 openai
 supabase
 pywebpush
+ddgs>=9.0.0
