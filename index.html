@@ -46,6 +46,53 @@ button,input{font:inherit}
 .notify-button{height:34px;padding:0 13px;border:1px solid rgba(145,183,154,.3);border-radius:10px;background:rgba(145,183,154,.07);color:#c6ddca;font-size:10px;font-weight:650;letter-spacing:.04em;cursor:pointer;transition:.2s}
 .notify-button:hover{background:rgba(145,183,154,.13);border-color:rgba(145,183,154,.55)}
 .notify-button:disabled{opacity:.5;cursor:wait}
+.memory-button{
+ height:34px;padding:0 13px;border:1px solid rgba(201,170,117,.3);border-radius:10px;
+ background:rgba(201,170,117,.07);color:#e4cfaa;font-size:10px;font-weight:650;letter-spacing:.04em;cursor:pointer;transition:.2s
+}
+.memory-button:hover{background:rgba(201,170,117,.15);border-color:rgba(228,207,170,.5)}
+.memory-overlay{
+ display:none;position:fixed;inset:0;z-index:20;align-items:center;justify-content:center;padding:16px;
+ background:rgba(0,0,0,.76);backdrop-filter:blur(10px)
+}
+.memory-overlay.open{display:flex}
+.memory-panel{
+ width:min(680px,100%);max-height:min(84dvh,780px);overflow-y:auto;padding:25px;
+ border:1px solid var(--line-strong);border-radius:18px;background:linear-gradient(145deg,#1b1711,#100e0b);
+ box-shadow:0 28px 90px rgba(0,0,0,.62)
+}
+.memory-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:8px}
+.memory-heading h2{margin:0;color:var(--gold-light);font-family:Georgia,serif;font-size:25px;font-weight:400}
+.memory-subtitle,.memory-status,.memory-empty{color:var(--muted);font-size:12px;line-height:1.6}
+.memory-status{min-height:20px;margin:13px 0}
+.memory-list{display:grid;gap:10px;margin:16px 0 23px}
+.memory-item{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+.memory-key{margin-bottom:7px;color:var(--gold-light);font-size:11px;overflow-wrap:anywhere}
+.memory-value{margin:0 0 12px;color:var(--text);font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.memory-warning{display:inline-block;margin:0 0 8px;padding:3px 7px;border-radius:6px;color:#ffd28b;background:rgba(180,110,25,.16);font-size:10px}
+.memory-actions,.memory-form-actions{display:flex;flex-wrap:wrap;gap:8px}
+.memory-actions button,.memory-form button,.memory-close{
+ width:auto;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;
+ background:rgba(201,170,117,.08);color:#e4cfaa;font-size:11px;cursor:pointer
+}
+.memory-actions button:disabled,.memory-form button:disabled{opacity:.4;cursor:not-allowed}
+.memory-actions .memory-delete{color:#e9a49a;background:rgba(180,55,65,.12);border-color:rgba(216,139,128,.2)}
+.memory-form{display:grid;gap:9px;padding-top:17px;border-top:1px solid var(--line)}
+.memory-form strong{color:var(--gold-light);font-size:13px;font-weight:650}
+.memory-form label{color:var(--muted);font-size:11px}
+.memory-form input,.memory-form textarea{
+ width:100%;padding:11px 12px;border:1px solid var(--line-strong);border-radius:9px;
+ outline:none;background:rgba(0,0,0,.22);color:var(--text);font:13px inherit
+}
+.memory-form textarea{min-height:84px;resize:vertical}
+.memory-form input:focus,.memory-form textarea:focus{border-color:rgba(228,207,170,.65)}
+.memory-form input:disabled{opacity:.6}
+.memory-close{width:34px;height:34px;padding:0;font-size:20px}
+.memory-close:hover,.memory-actions button:hover,.memory-form button:hover{background:rgba(201,170,117,.16)}
+@media(max-width:780px){
+ .top-actions{gap:7px}.memory-button,.news-button,.notify-button{padding:0 8px;font-size:9px}
+ .memory-panel{padding:18px}
+}
 .status{
  display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;
  color:#c8bda9;font-size:9px;letter-spacing:.16em;font-weight:700;background:rgba(255,255,255,.018)
@@ -173,7 +220,33 @@ input[type=text]::placeholder{color:#777064}
 </style>
 </head>
 
-<body><div class="app"><header class="topbar"><div class="brand"><div class="brand-mark" aria-hidden="true"></div><div class="brand-copy"><span>NOVA</span><small>PRIVATE INTELLIGENCE</small></div></div><div class="top-actions"><button class="news-button" id="newsButton" type="button">Refresh briefing</button><button class="notify-button" id="notificationButton" type="button">Enable alerts</button><div class="status">ONLINE</div></div></header><aside class="sidebar"><button class="new-chat" type="button" onclick="window.location.reload()"><span class="plus" aria-hidden="true">＋</span><span>New chat</span></button><p class="side-caption">YOUR WORKSPACE</p><div class="sidebar-divider"></div><div class="side-note"><strong>Nova Core</strong>A private space for ideas, research and creation.</div></aside><main class="main-panel"><div class="conversation-head"><span class="conversation-title"><i></i><strong>New conversation</strong></span><span class="conversation-private">PRIVATE SESSION</span></div><div id="chat" class="chat" aria-live="polite"><div class="welcome"><div class="welcome-core" aria-hidden="true"></div><h1>How may I assist <span class="accent">you?</span></h1><p>Ideas, questions, plans or problems. We can begin anywhere.</p></div></div><div id="orbArea" class="orb-area" aria-hidden="true"><div class="orb"></div></div><div class="input-area"><div class="composer-wrap"><div id="photoPreview" class="preview"><img id="previewImage" alt="Selected image preview"><video id="previewVideo" controls muted playsinline hidden></video><button id="removePhoto" type="button" aria-label="Remove attachment">×</button></div><div class="input-box"><button id="photoButton" type="button" aria-label="Add photos or videos" title="Add photos or videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="imageGenerationButton" type="button" aria-label="Generate an image" title="Create an image from your prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg></button><input id="photoInput" type="file" accept="image/*,video/*"><input id="messageInput" type="text" placeholder="Message Nova…" autocomplete="off" aria-label="Message Nova"><button id="voiceButton" type="button" aria-label="Voice input" title="Dictate message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button><button id="sendButton" type="button" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div><div class="composer-hint">Nova can make mistakes. Check important information.</div></div></div></main></div>
+<body>
+<div id="memoryOverlay" class="memory-overlay" role="dialog" aria-modal="true" aria-labelledby="memoryTitle">
+ <section class="memory-panel">
+  <div class="memory-heading">
+   <div>
+    <h2 id="memoryTitle">Memory Manager</h2>
+    <div class="memory-subtitle">Review and manage what Nova keeps for future conversations.</div>
+   </div>
+   <button id="memoryClose" class="memory-close" type="button" aria-label="Close memory manager">×</button>
+  </div>
+  <div id="memoryStatus" class="memory-status" role="status" aria-live="polite"></div>
+  <div id="memoryList" class="memory-list"><div class="memory-empty">Open Memory Manager to load saved entries.</div></div>
+  <form id="memoryForm" class="memory-form">
+   <strong id="memoryFormTitle">Add a memory</strong>
+   <label for="memoryKey">Memory name</label>
+   <input id="memoryKey" type="text" maxlength="80" placeholder="e.g. favourite_game" required>
+   <label for="memoryValue">What should Nova remember?</label>
+   <textarea id="memoryValue" maxlength="500" placeholder="A durable preference, project detail, or goal…" required></textarea>
+   <div class="memory-form-actions">
+    <button id="memorySave" type="submit">Save memory</button>
+    <button id="memoryCancel" type="button" hidden>Cancel edit</button>
+   </div>
+   <div class="memory-subtitle">Avoid passwords, contact details, precise location, age or identity details, and sensitive personal information.</div>
+  </form>
+ </section>
+</div>
+<div class="app"><header class="topbar"><div class="brand"><div class="brand-mark" aria-hidden="true"></div><div class="brand-copy"><span>NOVA</span><small>PRIVATE INTELLIGENCE</small></div></div><div class="top-actions"><button class="memory-button" id="memoryButton" type="button" aria-haspopup="dialog" aria-controls="memoryOverlay">Memory</button><button class="news-button" id="newsButton" type="button">Refresh briefing</button><button class="notify-button" id="notificationButton" type="button">Enable alerts</button><div class="status">ONLINE</div></div></header><aside class="sidebar"><button class="new-chat" type="button" onclick="window.location.reload()"><span class="plus" aria-hidden="true">＋</span><span>New chat</span></button><p class="side-caption">YOUR WORKSPACE</p><div class="sidebar-divider"></div><div class="side-note"><strong>Nova Core</strong>A private space for ideas, research and creation.</div></aside><main class="main-panel"><div class="conversation-head"><span class="conversation-title"><i></i><strong>New conversation</strong></span><span class="conversation-private">PRIVATE SESSION</span></div><div id="chat" class="chat" aria-live="polite"><div class="welcome"><div class="welcome-core" aria-hidden="true"></div><h1>How may I assist <span class="accent">you?</span></h1><p>Ideas, questions, plans or problems. We can begin anywhere.</p></div></div><div id="orbArea" class="orb-area" aria-hidden="true"><div class="orb"></div></div><div class="input-area"><div class="composer-wrap"><div id="photoPreview" class="preview"><img id="previewImage" alt="Selected image preview"><video id="previewVideo" controls muted playsinline hidden></video><button id="removePhoto" type="button" aria-label="Remove attachment">×</button></div><div class="input-box"><button id="photoButton" type="button" aria-label="Add photos or videos" title="Add photos or videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="imageGenerationButton" type="button" aria-label="Generate an image" title="Create an image from your prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg></button><input id="photoInput" type="file" accept="image/*,video/*"><input id="messageInput" type="text" placeholder="Message Nova…" autocomplete="off" aria-label="Message Nova"><button id="voiceButton" type="button" aria-label="Voice input" title="Dictate message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button><button id="sendButton" type="button" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div><div class="composer-hint">Nova can make mistakes. Check important information.</div></div></div></main></div>
 <script>
 
 console.log("Nova JavaScript loaded");
