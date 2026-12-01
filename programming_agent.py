@@ -13,6 +13,7 @@ import re
 import secrets
 import subprocess
 import tempfile
+import time
 import urllib.error
 import urllib.request
 
@@ -79,6 +80,51 @@ router = APIRouter(
 # Pending proposals are held in memory.
 # They disappear when the server restarts.
 PENDING_PROPOSALS: dict[str, dict[str, Any]] = {}
+
+
+def call_model_with_retry(client, **kwargs):
+    """Retry a model request once when the failure may be temporary."""
+    for attempt in range(2):
+        try:
+            return client.chat.completions.create(**kwargs)
+        except Exception as error:
+            status_code = getattr(error, "status_code", None)
+            error_type = type(error).__name__
+            transient = (
+                status_code in {408, 409, 425, 429, 500, 502, 503, 504}
+                or error_type in {
+                    "APIConnectionError", "APITimeoutError",
+                    "RateLimitError", "InternalServerError"
+                }
+            )
+
+            if attempt == 0 and transient:
+                time.sleep(1)
+                continue
+
+            if error_type == "RateLimitError" or status_code == 429:
+                detail = (
+                    "I tried generating the code again, but the AI service "
+                    "is still limiting requests. No file was proposed."
+                )
+            elif error_type in {"APIConnectionError", "APITimeoutError"}:
+                detail = (
+                    "I retried, but I still couldn't connect reliably to "
+                    "the AI service. No code file was proposed."
+                )
+            elif status_code and status_code >= 500:
+                detail = (
+                    "I retried code generation, but the AI provider kept "
+                    "returning a server error. No file was proposed."
+                )
+            else:
+                detail = (
+                    "I retried code generation, but the request was still "
+                    "rejected. The model or server configuration needs "
+                    "checking. No file was proposed."
+                )
+
+            raise HTTPException(502, detail)
 
 
 # ============================================================
@@ -467,7 +513,8 @@ def run_programming_workflow(task: str, client) -> dict:
     )
 
     try:
-        response = client.chat.completions.create(
+        response = call_model_with_retry(
+            client,
             model="openai/gpt-oss-20b",
             messages=[
                 {
@@ -482,9 +529,14 @@ def run_programming_workflow(task: str, client) -> dict:
             max_tokens=3000,
         )
         answer = response.choices[0].message.content or ""
+    except HTTPException:
+        raise
     except Exception:
         raise HTTPException(
-            502, "Code generation failed. No file was proposed."
+            502,
+            "I tried code generation again, but it still failed for an "
+            "unexpected reason. No file was proposed; the server log "
+            "contains the diagnostic details."
         )
 
     match = re.search(
