@@ -1230,6 +1230,7 @@ def chat(
 
         add_conversation_message(session_id, "user", message)
         add_conversation_message(session_id, "assistant", reply)
+        automatically_extract_memories(message)
 
         return {
             "reply": reply,
