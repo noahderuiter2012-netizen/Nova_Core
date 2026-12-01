@@ -468,6 +468,74 @@ def delete_saved_memory(memory_key: str):
         raise HTTPException(status_code=503, detail="Nova could not delete that memory right now.")
 
 
+def automatically_extract_memories(user_message: str):
+    """Extract a few durable, explicitly stated and non-sensitive facts."""
+    if not supabase or not user_message.strip():
+        return 0
+
+    try:
+        response = client.chat.completions.create(
+            model=NOVA_CHAT_MODEL,
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "Extract only durable facts explicitly stated by the user. "
+                        "Return JSON only: "
+                        '{"memories":[{"key":"short_snake_case_label",'
+                        '"category":"preference|interest|project|goal|communication",'
+                        '"value":"concise fact"}]}. '
+                        "Return at most 3 facts. Never infer facts. Do not store "
+                        "temporary requests, one-off questions, secrets, credentials, "
+                        "contact details, exact locations, age or identity details, "
+                        "health information, or other sensitive personal information. "
+                        "Prefer stable project decisions and general preferences. "
+                        "If nothing qualifies, return an empty memories array."
+                    )
+                },
+                {"role": "user", "content": user_message[:4000]}
+            ],
+            max_completion_tokens=300
+        )
+
+        raw = response.choices[0].message.content or ""
+        parsed = json.loads(raw)
+        candidates = parsed.get("memories", [])
+        allowed_categories = {
+            "preference", "interest", "project", "goal", "communication"
+        }
+        saved_count = 0
+
+        for item in candidates[:3]:
+            if not isinstance(item, dict):
+                continue
+
+            key = re.sub(
+                r"[^a-z0-9_]+",
+                "_",
+                str(item.get("key", "")).lower()
+            ).strip("_")[:48]
+            category = str(item.get("category", "")).lower().strip()
+            value = str(item.get("value", "")).strip()[:240]
+
+            if (
+                not key
+                or category not in allowed_categories
+                or not value
+                or is_sensitive_memory_candidate(key, value)
+            ):
+                continue
+
+            if save_memory(f"auto_{category}_{key}", value):
+                saved_count += 1
+
+        return saved_count
+
+    except Exception as error:
+        print("Automatic memory extraction error:", type(error).__name__)
+        return 0
+
+
 def extract_memory(message: str):
     text = message.strip()
 
@@ -1209,10 +1277,21 @@ def chat(
 
         if memory:
 
-            saved = save_memory(
+            if is_sensitive_memory_candidate(
                 memory["memory_key"],
                 memory["memory_value"]
-            )
+            ):
+                saved = False
+                reply = (
+                    "I can't store that because it contains sensitive "
+                    "personal information. I can remember general preferences "
+                    "and project details instead."
+                )
+            else:
+                saved = save_memory(
+                    memory["memory_key"],
+                    memory["memory_value"]
+                )
 
             if saved:
                 reply = (
@@ -1271,6 +1350,8 @@ def chat(
             "assistant",
             reply
         )
+
+        automatically_extract_memories(message)
 
         return {
             "reply": reply,
@@ -1985,6 +2066,7 @@ Only treat the following retrieved entries as confirmed long-term memory:
             add_conversation_message(session_id, "user", message)
             add_conversation_message(session_id, "assistant", reply)
             yield "data: " + json.dumps({"done": True}) + "\n\n"
+            automatically_extract_memories(message)
         except Exception as error:
             print("Streaming chat error:", type(error).__name__, str(error))
             yield "data: " + json.dumps({
