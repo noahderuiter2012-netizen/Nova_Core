@@ -226,6 +226,172 @@
         #photoInput {
             display: none;
         }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        #memoryButton {
+            width: auto;
+            height: 36px;
+            padding: 0 13px;
+            border: 1px solid rgba(103, 223, 255, 0.25);
+            background: rgba(40, 130, 200, 0.12);
+            font-size: 13px;
+        }
+
+        .memory-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(0, 4, 12, 0.78);
+            backdrop-filter: blur(8px);
+        }
+
+        .memory-overlay.open {
+            display: flex;
+        }
+
+        .memory-panel {
+            width: min(680px, 100%);
+            max-height: min(82vh, 760px);
+            overflow-y: auto;
+            padding: 22px;
+            border: 1px solid rgba(103, 223, 255, 0.25);
+            border-radius: 18px;
+            background: #071426;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+        }
+
+        .memory-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 8px;
+        }
+
+        .memory-heading h2 {
+            margin: 0;
+            color: #aeeaff;
+            font-size: 21px;
+        }
+
+        .memory-subtitle, .memory-status, .memory-empty {
+            color: #9eb4c9;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .memory-status {
+            min-height: 20px;
+            margin: 12px 0;
+        }
+
+        .memory-list {
+            display: grid;
+            gap: 10px;
+            margin: 16px 0 22px;
+        }
+
+        .memory-item {
+            padding: 13px;
+            border: 1px solid rgba(103, 223, 255, 0.14);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.035);
+        }
+
+        .memory-key {
+            margin-bottom: 6px;
+            color: #67dfff;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .memory-value {
+            margin: 0 0 12px;
+            color: #edf7ff;
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .memory-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .memory-actions button, .memory-form button {
+            width: auto;
+            height: 36px;
+            padding: 0 12px;
+            font-size: 13px;
+        }
+
+        .memory-delete {
+            color: #ffc1c1;
+            background: rgba(180, 55, 65, 0.18);
+        }
+
+        .memory-form {
+            display: grid;
+            gap: 9px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(103, 223, 255, 0.15);
+        }
+
+        .memory-form label {
+            color: #aeeaff;
+            font-size: 13px;
+        }
+
+        .memory-form input, .memory-form textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid rgba(103, 223, 255, 0.2);
+            border-radius: 9px;
+            outline: none;
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            font: inherit;
+        }
+
+        .memory-form textarea {
+            min-height: 82px;
+            resize: vertical;
+        }
+
+        .memory-form input:focus, .memory-form textarea:focus {
+            border-color: #42bfff;
+        }
+
+        .memory-form .memory-form-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        #memoryClose {
+            width: 36px;
+            height: 36px;
+            font-size: 20px;
+        }
+
+        @media (max-width: 520px) {
+            .topbar { padding: 0 12px; }
+            .logo { font-size: 20px; }
+            .topbar-actions { gap: 8px; }
+            #memoryButton { padding: 0 9px; font-size: 12px; }
+            .memory-panel { padding: 17px; }
+        }
     </style>
 </head>
 
@@ -235,7 +401,40 @@
 
     <div class="topbar">
         <div class="logo">NOVA</div>
-        <div class="status">ONLINE</div>
+        <div class="topbar-actions">
+            <button id="memoryButton" type="button" aria-haspopup="dialog" aria-controls="memoryOverlay">Memory</button>
+            <div class="status">ONLINE</div>
+        </div>
+    </div>
+
+    <div id="memoryOverlay" class="memory-overlay" role="dialog" aria-modal="true" aria-labelledby="memoryTitle">
+        <section class="memory-panel">
+            <div class="memory-heading">
+                <div>
+                    <h2 id="memoryTitle">Memory Manager</h2>
+                    <div class="memory-subtitle">Review and manage the information Nova keeps for future conversations.</div>
+                </div>
+                <button id="memoryClose" type="button" aria-label="Close memory manager">×</button>
+            </div>
+
+            <div id="memoryStatus" class="memory-status" role="status" aria-live="polite"></div>
+            <div id="memoryList" class="memory-list">
+                <div class="memory-empty">Open Memory Manager to load your saved entries.</div>
+            </div>
+
+            <form id="memoryForm" class="memory-form">
+                <strong id="memoryFormTitle">Add a memory</strong>
+                <label for="memoryKey">Memory name</label>
+                <input id="memoryKey" type="text" maxlength="80" placeholder="e.g. favourite_game" required>
+                <label for="memoryValue">What should Nova remember?</label>
+                <textarea id="memoryValue" maxlength="500" placeholder="Write a durable preference, project detail, or goal..." required></textarea>
+                <div class="memory-form-actions">
+                    <button id="memorySave" type="submit">Save memory</button>
+                    <button id="memoryCancel" type="button" hidden>Cancel edit</button>
+                </div>
+                <div class="memory-subtitle">Do not save passwords, contact details, precise location, or sensitive personal information.</div>
+            </form>
+        </section>
     </div>
 
     <div id="chat" class="chat"></div>
@@ -335,6 +534,217 @@ const removePhoto =
 
 const orbArea =
     document.getElementById("orbArea");
+
+const memoryButton = document.getElementById("memoryButton");
+const memoryOverlay = document.getElementById("memoryOverlay");
+const memoryClose = document.getElementById("memoryClose");
+const memoryList = document.getElementById("memoryList");
+const memoryStatus = document.getElementById("memoryStatus");
+const memoryForm = document.getElementById("memoryForm");
+const memoryFormTitle = document.getElementById("memoryFormTitle");
+const memoryKeyInput = document.getElementById("memoryKey");
+const memoryValueInput = document.getElementById("memoryValue");
+const memorySave = document.getElementById("memorySave");
+const memoryCancel = document.getElementById("memoryCancel");
+
+let editingMemoryKey = null;
+let memoryEntries = [];
+
+function setMemoryStatus(message, isError = false) {
+    memoryStatus.textContent = message;
+    memoryStatus.style.color = isError ? "#ffaaaa" : "#9ee8ff";
+}
+
+function resetMemoryForm() {
+    editingMemoryKey = null;
+    memoryForm.reset();
+    memoryKeyInput.disabled = false;
+    memoryFormTitle.textContent = "Add a memory";
+    memorySave.textContent = "Save memory";
+    memoryCancel.hidden = true;
+}
+
+async function memoryRequest(url, options = {}) {
+    const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options,
+        headers: {
+            ...(options.headers || {}),
+            ...(options.body ? { "Content-Type": "application/json" } : {})
+        }
+    });
+
+    let data = {};
+    try {
+        data = await response.json();
+    } catch (_) {
+        // Keep the original HTTP status as the useful failure detail.
+    }
+
+    if (!response.ok) {
+        throw new Error(data.detail || "Memory request failed (" + response.status + ").");
+    }
+    return data;
+}
+
+function renderMemoryEntries() {
+    memoryList.replaceChildren();
+
+    if (!memoryEntries.length) {
+        const empty = document.createElement("div");
+        empty.className = "memory-empty";
+        empty.textContent = "No saved memories yet. Add one below when there's something useful for Nova to retain.";
+        memoryList.appendChild(empty);
+        return;
+    }
+
+    memoryEntries.forEach((entry) => {
+        const item = document.createElement("article");
+        item.className = "memory-item";
+
+        const key = document.createElement("div");
+        key.className = "memory-key";
+        key.textContent = entry.memory_key || "unnamed memory";
+
+        const value = document.createElement("p");
+        value.className = "memory-value";
+        value.textContent = entry.memory_value || "";
+
+        const actions = document.createElement("div");
+        actions.className = "memory-actions";
+
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "Edit";
+        edit.onclick = () => {
+            editingMemoryKey = entry.memory_key;
+            memoryKeyInput.value = entry.memory_key.replace(/^manual_/, "");
+            memoryKeyInput.disabled = true;
+            memoryValueInput.value = entry.memory_value || "";
+            memoryFormTitle.textContent = "Edit memory";
+            memorySave.textContent = "Save changes";
+            memoryCancel.hidden = false;
+            memoryValueInput.focus();
+            memoryForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "memory-delete";
+        remove.textContent = "Delete";
+        remove.onclick = async () => {
+            if (!window.confirm("Delete the memory '" + entry.memory_key + "'? This cannot be undone.")) return;
+            remove.disabled = true;
+            try {
+                await memoryRequest("/memory/" + encodeURIComponent(entry.memory_key), {
+                    method: "DELETE"
+                });
+                memoryEntries = memoryEntries.filter(
+                    candidate => candidate.memory_key !== entry.memory_key
+                );
+                if (editingMemoryKey === entry.memory_key) resetMemoryForm();
+                renderMemoryEntries();
+                setMemoryStatus("Memory deleted.");
+            } catch (error) {
+                setMemoryStatus(error.message, true);
+                remove.disabled = false;
+            }
+        };
+
+        actions.append(edit, remove);
+        item.append(key, value, actions);
+        memoryList.appendChild(item);
+    });
+}
+
+async function loadMemories() {
+    memoryList.replaceChildren();
+    const loading = document.createElement("div");
+    loading.className = "memory-empty";
+    loading.textContent = "Loading saved memories…";
+    memoryList.appendChild(loading);
+    setMemoryStatus("");
+
+    try {
+        const data = await memoryRequest("/memory");
+        memoryEntries = Array.isArray(data.memories) ? data.memories : [];
+        renderMemoryEntries();
+        setMemoryStatus(memoryEntries.length + " saved entr" + (memoryEntries.length === 1 ? "y" : "ies") + ".");
+    } catch (error) {
+        memoryEntries = [];
+        memoryList.replaceChildren();
+        const failure = document.createElement("div");
+        failure.className = "memory-empty";
+        failure.textContent = error.message + " Check that you're signed in and persistent memory is configured.";
+        memoryList.appendChild(failure);
+        setMemoryStatus("Could not load memories.", true);
+    }
+}
+
+function openMemoryManager() {
+    memoryOverlay.classList.add("open");
+    document.body.style.overflow = "hidden";
+    loadMemories();
+}
+
+function closeMemoryManager() {
+    memoryOverlay.classList.remove("open");
+    document.body.style.overflow = "";
+    resetMemoryForm();
+}
+
+memoryButton.onclick = openMemoryManager;
+memoryClose.onclick = closeMemoryManager;
+memoryCancel.onclick = resetMemoryForm;
+
+memoryOverlay.addEventListener("click", (event) => {
+    if (event.target === memoryOverlay) closeMemoryManager();
+});
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && memoryOverlay.classList.contains("open")) {
+        closeMemoryManager();
+    }
+});
+
+memoryForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const value = memoryValueInput.value.trim();
+    const key = memoryKeyInput.value.trim();
+
+    if (!key || !value) {
+        setMemoryStatus("Enter both a memory name and its content.", true);
+        return;
+    }
+
+    memorySave.disabled = true;
+    setMemoryStatus(editingMemoryKey ? "Updating memory…" : "Saving memory…");
+
+    try {
+        if (editingMemoryKey) {
+            await memoryRequest("/memory/" + encodeURIComponent(editingMemoryKey), {
+                method: "PUT",
+                body: JSON.stringify({ memory_value: value })
+            });
+            setMemoryStatus("Memory updated.");
+        } else {
+            await memoryRequest("/memory", {
+                method: "POST",
+                body: JSON.stringify({ memory_key: key, memory_value: value })
+            });
+            setMemoryStatus("Memory saved.");
+        }
+
+        resetMemoryForm();
+        await loadMemories();
+        setMemoryStatus(editingMemoryKey ? "Memory saved." : "Memory list refreshed.");
+    } catch (error) {
+        setMemoryStatus(error.message, true);
+    } finally {
+        memorySave.disabled = false;
+    }
+});
 
 
 let selectedPhoto = null;
