@@ -722,23 +722,23 @@ memoryForm.addEventListener("submit", async (event) => {
     setMemoryStatus(editingMemoryKey ? "Updating memory…" : "Saving memory…");
 
     try {
-        if (editingMemoryKey) {
+        const wasEditing = Boolean(editingMemoryKey);
+
+        if (wasEditing) {
             await memoryRequest("/memory/" + encodeURIComponent(editingMemoryKey), {
                 method: "PUT",
                 body: JSON.stringify({ memory_value: value })
             });
-            setMemoryStatus("Memory updated.");
         } else {
             await memoryRequest("/memory", {
                 method: "POST",
                 body: JSON.stringify({ memory_key: key, memory_value: value })
             });
-            setMemoryStatus("Memory saved.");
         }
 
         resetMemoryForm();
         await loadMemories();
-        setMemoryStatus(editingMemoryKey ? "Memory saved." : "Memory list refreshed.");
+        setMemoryStatus(wasEditing ? "Memory updated." : "Memory saved.");
     } catch (error) {
         setMemoryStatus(error.message, true);
     } finally {
