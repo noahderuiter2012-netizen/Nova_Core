@@ -482,7 +482,7 @@ def is_sensitive_memory_candidate(key: str, value: str):
         "password", "passcode", "api key", "token", "secret",
         "health", "medical", "diagnosis", "medication", "symptom",
         "address", "phone", "email", "school", "date of birth",
-        "birthday", "religion", "political", "sexual", "bank",
+        "birthday", "age", "born", "name", "religion", "political", "sexual", "bank",
         "credit card", "financial account", "precise location",
         "weight", "height", "blood", "anxiety", "depression",
         "mental health", "disability", "allergy", "doctor",
@@ -493,6 +493,9 @@ def is_sensitive_memory_candidate(key: str, value: str):
         return True
 
     if re.search(r"\b(?:i am|i'm)\s+\d{1,2}\b", value.lower()):
+        return True
+
+    if re.search(r"\bmy name is\b|\b\d{1,2}\s+years? old\b", value.lower()):
         return True
 
     if re.search(r"\b\S+@\S+\.\S+\b", value):
