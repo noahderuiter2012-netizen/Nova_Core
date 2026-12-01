@@ -3,6 +3,7 @@ import re
 import time
 import secrets
 import uuid
+import json
 
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -369,6 +370,175 @@ def extract_memory(message: str):
                 }
 
     return None
+
+
+def is_sensitive_memory_candidate(key: str, value: str):
+    combined = f"{key} {value}".lower()
+
+    blocked_terms = (
+        "password", "passcode", "api key", "token", "secret",
+        "health", "medical", "diagnosis", "medication", "symptom",
+        "address", "phone", "email", "school", "date of birth",
+        "birthday", "religion", "political", "sexual", "bank",
+        "credit card", "financial account", "precise location"
+    )
+
+    if any(term in combined for term in blocked_terms):
+        return True
+
+    if re.search(r"\b\S+@\S+\.\S+\b", value):
+        return True
+
+    if re.search(r"\b\d{7,}\b", value):
+        return True
+
+    return False
+
+
+def automatically_extract_memories(user_message: str):
+    """Store a few durable, explicitly stated, non-sensitive user facts."""
+    if not supabase or not user_message.strip():
+        return 0
+
+    try:
+        extraction = client.chat.completions.create(
+            model="openai/gpt-oss-20b",
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "Extract durable facts explicitly stated by the user. "
+                        "Return JSON only in this shape: "
+                        '{"memories":[{"key":"short_snake_case_label",'
+                        '"category":"preference|interest|project|goal|communication",'
+                        '"value":"concise fact"}]}. '
+                        "Return at most 3 facts. Do not infer facts from the "
+                        "assistant. Do not save temporary requests, one-off "
+                        "questions, guesses, secrets, credentials, contact "
+                        "details, exact locations, health information, or other "
+                        "sensitive personal information. Prefer stable project "
+                        "decisions and general preferences. If there is nothing "
+                        "worth remembering, return an empty memories array."
+                    )
+                },
+                {
+                    "role": "user",
+                    "content": user_message[:5000]
+                }
+            ],
+            max_tokens=300
+        )
+
+        raw = extraction.choices[0].message.content or ""
+        parsed = json.loads(raw)
+        candidates = parsed.get("memories", [])
+        saved_count = 0
+
+        allowed_categories = {
+            "preference", "interest", "project", "goal", "communication"
+        }
+
+        for item in candidates[:3]:
+            if not isinstance(item, dict):
+                continue
+
+            key = re.sub(
+                r"[^a-z0-9_]+",
+                "_",
+                str(item.get("key", "")).lower()
+            ).strip("_")[:48]
+
+            category = str(item.get("category", "")).lower().strip()
+            value = str(item.get("value", "")).strip()[:240]
+
+            if (
+                not key
+                or category not in allowed_categories
+                or not value
+                or is_sensitive_memory_candidate(key, value)
+            ):
+                continue
+
+            if save_memory(f"auto_{category}_{key}", value):
+                saved_count += 1
+
+        return saved_count
+
+    except Exception as error:
+        print("Automatic memory extraction error:", type(error).__name__)
+        return 0
+
+
+def call_ai_with_retry(ai_client, **kwargs):
+    """Retry one time only for errors that are plausibly temporary."""
+    for attempt in range(2):
+        try:
+            return ai_client.chat.completions.create(**kwargs)
+        except Exception as error:
+            status_code = getattr(error, "status_code", None)
+            error_type = type(error).__name__
+            transient = (
+                status_code in {408, 409, 425, 429, 500, 502, 503, 504}
+                or error_type in {
+                    "APIConnectionError", "APITimeoutError",
+                    "RateLimitError", "InternalServerError"
+                }
+            )
+
+            if attempt == 0 and transient:
+                time.sleep(1)
+                continue
+
+            raise
+
+
+def explain_ai_failure(error):
+    """Give the user a clear, honest explanation without exposing secrets."""
+    error_type = type(error).__name__
+    status_code = getattr(error, "status_code", None)
+
+    if error_type == "RateLimitError" or status_code == 429:
+        return (
+            "I tried your request again, but the AI provider is still "
+            "temporarily limiting requests. I couldn't finish this one. "
+            "Please wait a little and try again."
+        )
+
+    if error_type in {"APIConnectionError", "APITimeoutError"}:
+        return (
+            "I retried, but I still couldn't get a reliable connection to "
+            "the AI service. Your request did not complete. Please try again "
+            "shortly; if this keeps happening, my hosting or provider "
+            "connection needs checking."
+        )
+
+    if error_type == "AuthenticationError" or status_code in {401, 403}:
+        return (
+            "I tried again, but the AI service rejected my authentication. "
+            "This usually means the server's API credential or provider "
+            "permissions need attention. I can't fix that from this chat."
+        )
+
+    if status_code in {400, 404, 422}:
+        return (
+            "I retried the request, but the AI service rejected its format "
+            "or configuration again. This looks like a request or model "
+            "configuration issue, so the server setup needs checking."
+        )
+
+    if status_code and status_code >= 500:
+        return (
+            "I tried the request again, but the AI provider continued "
+            "returning a server error. The problem appears to be on the "
+            "provider side or in the connection to it."
+        )
+
+    return (
+        "I tried your request again, but it still failed. I couldn't "
+        "confirm the exact cause from the error information available, "
+        "so I don't want to guess. The server log will contain the "
+        "technical details needed to diagnose it."
+    )
 
 
 def is_memory_request(message: str):
@@ -1462,10 +1632,11 @@ Noah is the user.
 
     try:
 
-        response = client.chat.completions.create(
+        response = call_ai_with_retry(
+            client,
             model="openai/gpt-oss-20b",
             messages=messages,
-            max_tokens=500
+            max_tokens=700
         )
 
         reply = (
@@ -1496,6 +1667,10 @@ Noah is the user.
             reply
         )
 
+        # Memory extraction is best-effort: a memory failure must not
+        # prevent Nova from returning an otherwise successful answer.
+        automatically_extract_memories(message)
+
         return {
             "reply": reply,
             "plan": plan,
@@ -1505,14 +1680,26 @@ Noah is the user.
     except Exception as error:
 
         print(
-            "Chat error:",
-            error
+            "Chat error type:",
+            type(error).__name__
+        )
+        print(
+            "Chat error details:",
+            str(error)
         )
 
-        raise HTTPException(
-            status_code=500,
-            detail="Nova encountered an AI error."
-        )
+        friendly_reply = explain_ai_failure(error)
+        add_conversation_message(session_id, "user", message)
+        add_conversation_message(session_id, "assistant", friendly_reply)
+
+        return {
+            "reply": friendly_reply,
+            "plan": plan,
+            "execution": {
+                "status": "failed_after_retry",
+                "error_type": type(error).__name__
+            }
+        }
 
 
 # ============================================================
@@ -1774,7 +1961,8 @@ Persistent memory:
 
     try:
 
-        response = vision_client.chat.completions.create(
+        response = call_ai_with_retry(
+            vision_client,
             model="Qwen/Qwen3-VL-30B-A3B-Instruct",
             messages=messages,
             max_tokens=500
