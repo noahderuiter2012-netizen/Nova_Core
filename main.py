@@ -2065,7 +2065,8 @@ Persistent memory:
         # Ask Nova to explain the failure naturally.
         # This may work if the original failure was temporary.
         try:
-            explanation_response = client.chat.completions.create(
+            explanation_response = call_ai_with_retry(
+                client,
                 model="openai/gpt-oss-20b",
                 messages=[
                     {
