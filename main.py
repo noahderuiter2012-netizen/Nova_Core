@@ -261,7 +261,7 @@ def require_developer(request: Request):
 # MEMORY
 # ============================================================
 
-def get_noah_memory():
+def get_noah_memory(include_sensitive: bool = False):
     if not supabase:
         return []
 
@@ -276,8 +276,12 @@ def get_noah_memory():
 
         memories = result.data or []
 
-        # Do not expose legacy entries that match the sensitive-data filter
-        # to Nova's prompt or the memory-management API.
+        # Chat and vision receive only non-sensitive memories. The
+        # authenticated management screen may inspect flagged legacy
+        # entries so the owner can remove them.
+        if include_sensitive:
+            return memories
+
         return [
             memory for memory in memories
             if not is_sensitive_memory_candidate(
@@ -1936,7 +1940,13 @@ def memory_status(
 ):
     require_access(request)
 
-    memories = get_noah_memory()
+    memories = get_noah_memory(include_sensitive=True)
+
+    for memory in memories:
+        memory["sensitive"] = is_sensitive_memory_candidate(
+            str(memory.get("memory_key", "")),
+            str(memory.get("memory_value", ""))
+        )
 
     return {
         "memories": memories,
