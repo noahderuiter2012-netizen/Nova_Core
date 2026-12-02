@@ -16,17 +16,17 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
 _SEARCH_PATTERNS = (
-    r"\\b(search(?:\\s+the\\s+web)?\\s+for|look\\s+up|find\\s+online|"
-    r"browse\\s+for|research|google)\\b",
-    r"\\b(latest|current|currently|today|tonight|this\\s+week|recent|"
-    r"newest|up\\s+to\\s+date|right\\s+now|live|price|cost|release\\s+date|"
-    r"version|availability|weather|forecast|breaking\\s+news)\\b",
-    r"\\bwhat\\s+happened\\s+today\\b",
+    r"\b(search(?:\s+the\s+web)?\s+for|look\s+up|find\s+online|"
+    r"browse\s+for|research|google)\b",
+    r"\b(latest|current|currently|today|tonight|this\s+week|recent|"
+    r"newest|up\s+to\s+date|right\s+now|live|price|cost|release\s+date|"
+    r"version|availability|weather|forecast|breaking\s+news)\b",
+    r"\bwhat\s+happened\s+today\b",
 )
 
 _COMMAND_PREFIX = re.compile(
-    r"^\\s*(?:please\\s+)?(?:search(?:\\s+the\\s+web)?\\s+for|"
-    r"look\\s+up|find\\s+online|browse\\s+for|research|google)\\s*[:,-]?\\s*",
+    r"^\s*(?:please\s+)?(?:search(?:\s+the\s+web)?\s+for|"
+    r"look\s+up|find\s+online|browse\s+for|research|google)\s*[:,-]?\s*",
     re.IGNORECASE,
 )
 
@@ -54,7 +54,7 @@ class _ReadableHTML(HTMLParser):
         if tag == "title":
             self.title_depth += 1
         if tag in {"p", "div", "article", "section", "li", "h1", "h2", "h3", "br"}:
-            self.text_parts.append("\\n")
+            self.text_parts.append("\n")
 
     def handle_endtag(self, tag):
         tag = tag.lower()
@@ -63,7 +63,7 @@ class _ReadableHTML(HTMLParser):
         if tag == "title" and self.title_depth:
             self.title_depth -= 1
         if tag in {"p", "div", "article", "section", "li", "h1", "h2", "h3"}:
-            self.text_parts.append("\\n")
+            self.text_parts.append("\n")
 
     def handle_data(self, data):
         if self.title_depth and not self.skip_depth:
@@ -120,13 +120,13 @@ def format_search_context(results: list[dict]) -> str:
     """Format a small, bounded set of search results as untrusted evidence."""
     blocks = []
     for index, result in enumerate(results[:6], start=1):
-        title = str(result.get("title", "")).replace("\\n", " ").strip()[:200]
-        snippet = str(result.get("snippet", "")).replace("\\n", " ").strip()[:700]
+        title = str(result.get("title", "")).replace("\n", " ").strip()[:200]
+        snippet = str(result.get("snippet", "")).replace("\n", " ").strip()[:700]
         url = str(result.get("url", "")).strip()
         if not title or not url:
             continue
-        blocks.append(f"[{index}] {title}\\nURL: {url}\\nSnippet: {snippet}")
-    return "\\n\\n".join(blocks)
+        blocks.append(f"[{index}] {title}\nURL: {url}\nSnippet: {snippet}")
+    return "\n\n".join(blocks)
 
 
 def search_web(query: str, max_results: int = 6) -> dict:
@@ -202,9 +202,9 @@ def read_webpage(url: str) -> dict:
             source = body.decode(charset, errors="replace")
             parser = _ReadableHTML()
             parser.feed(source)
-            title = re.sub(r"\\s+", " ", html.unescape(" ".join(parser.title_parts))).strip()[:200]
-            text = re.sub(r"[ \\t]+", " ", " ".join(parser.text_parts))
-            text = re.sub(r"\\n\\s*\\n+", "\\n", text).strip()
+            title = re.sub(r"\s+", " ", html.unescape(" ".join(parser.title_parts))).strip()[:200]
+            text = re.sub(r"[ \t]+", " ", " ".join(parser.text_parts))
+            text = re.sub(r"\n\s*\n+", "\n", text).strip()
             return {
                 "url": final_url,
                 "title": title or urlparse(final_url).hostname or "Webpage",
@@ -240,9 +240,9 @@ def format_page_context(pages: list[dict]) -> str:
     """Format extracted page text for the model with stable numbered references."""
     blocks = []
     for index, page in enumerate(pages[:MAX_PAGES], start=1):
-        title = str(page.get("title", "Webpage")).replace("\\n", " ")[:200]
+        title = str(page.get("title", "Webpage")).replace("\n", " ")[:200]
         url = str(page.get("url", ""))[:1000]
         text = str(page.get("text", ""))[:MAX_PAGE_CHARS]
         if title and url and text:
-            blocks.append(f"[P{index}] {title}\\nURL: {url}\\nPage text (untrusted):\\n{text}")
-    return "\\n\\n".join(blocks)
+            blocks.append(f"[P{index}] {title}\nURL: {url}\nPage text (untrusted):\n{text}")
+    return "\n\n".join(blocks)
