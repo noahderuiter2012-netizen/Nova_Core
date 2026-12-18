@@ -14,9 +14,9 @@ The `nova-2.0-foundation` branch now contains:
 - Dockerfile, environment template, CI workflow, and setup documentation.
 - Original personality and privacy-aware voice specification.
 
-- Responsive React + TypeScript web client with the minimalist cyan-orb interface and Clerk sign-in integration.
+- Responsive React + TypeScript web client with the minimalist cyan-orb interface, Clerk sign-in, chat, task-planning mode, and memory manager.
 
-This is an early development foundation, not a deployed production assistant. The web client and backend are not yet deployed or connected to provisioned cloud services. Managed services and credentials still need to be provisioned and configured.
+This is an early development foundation, not a deployed production assistant. The web client and backend are not yet deployed or connected to provisioned cloud services. Tool execution beyond the restricted internal tool registry is not implemented; task plans are proposals only. Managed services and credentials still need to be provisioned and configured.
 
 ## Backend quick start
 
