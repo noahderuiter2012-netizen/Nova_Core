@@ -7,9 +7,9 @@ const API = import.meta.env.VITE_NOVA_API_URL || "http://localhost:8000/api/v1";
 type Message = { id?: string; role: "user" | "assistant"; content: string };
 type Conversation = { id: string; title: string; created_at: string };
 
-function Workspace({ authConfigured }: { authConfigured: boolean }) {
-  const auth = authConfigured ? useAuth() : null;
-  const user = authConfigured ? useUser() : null;
+function Workspace() {
+  const auth = useAuth();
+  const user = useUser();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -81,7 +81,7 @@ function Workspace({ authConfigured }: { authConfigured: boolean }) {
     } finally { setBusy(false); }
   }
 
-  const signedIn = authConfigured && Boolean(auth?.isSignedIn);
+  const signedIn = Boolean(auth.isSignedIn);
 
   return (
     <main className="app-shell">
@@ -92,7 +92,7 @@ function Workspace({ authConfigured }: { authConfigured: boolean }) {
         <button className="wordmark" onClick={newConversation}><span className="brand-dot" />NOVA</button>
         <div className="topbar-right">
           <span className="connection"><i /> {signedIn ? "SECURE SESSION" : "PREVIEW MODE"}</span>
-          {authConfigured && <UserButton afterSignOutUrl="/" />}
+          <UserButton afterSignOutUrl="/" />
         </div>
       </header>
 
@@ -165,6 +165,21 @@ function Workspace({ authConfigured }: { authConfigured: boolean }) {
   );
 }
 
+function Preview() {
+  return (
+    <main className="app-shell preview-shell">
+      <header className="topbar"><span className="wordmark"><span className="brand-dot" />NOVA</span><span className="connection"><i /> PREVIEW</span></header>
+      <section className="main-stage">
+        <div className="welcome">
+          <div className="orb-wrap"><div className="orb-ring ring-one" /><div className="orb-ring ring-two" /><div className="orb-ring ring-three" /><div className="orb-glow" /><div className="orb"><div className="orb-highlight" /></div></div>
+          <div className="welcome-copy"><div className="eyebrow"><Sparkles size={12} /> PERSONAL AI SYSTEM</div><h1>NOVA is taking shape.</h1><p>Connect authentication to bring your assistant online.</p></div>
+          <div className="auth-note">Add your Clerk publishable key and API URL to the environment file to enable your private workspace.</div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
 export default function App({ authConfigured }: { authConfigured: boolean }) {
-  return <Workspace authConfigured={authConfigured} />;
+  return authConfigured ? <Workspace /> : <Preview />;
 }
