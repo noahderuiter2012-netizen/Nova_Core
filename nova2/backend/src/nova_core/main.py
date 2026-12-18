@@ -42,7 +42,7 @@ async def capabilities() -> dict[str, object]:
         "ai": {"configured": bool(settings.ai_api_key and settings.ai_model)},
         "authentication": {"configured": bool(settings.auth_jwks_url and settings.auth_issuer)},
         "database": {"configured": bool(settings.database_url)},
-        "features": ["chat", "conversation_history", "task_planning", "tool_registry", "explicit_memory"],
+        "features": ["chat", "conversation_history", "task_planning", "tool_registry", "guarded_tool_invocation", "explicit_memory"],
     }
 
 
