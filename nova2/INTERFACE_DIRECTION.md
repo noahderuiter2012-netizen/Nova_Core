@@ -1,6 +1,6 @@
 # NOVA 2.0 — Interface Direction
 
-**Status:** Proposed direction; final visual design awaits Noah's approval.  
+**Status:** Visual identity approved: energy orb + electric cyan. Detailed interaction and layout direction in development.
 **Product principle:** One intelligent assistant, one consistent identity, available across web, desktop, and mobile.
 
 ## 1. Experience goal
@@ -9,20 +9,72 @@ NOVA should feel like a capable, general-purpose personal AI system rather than 
 
 The ambition is broad capability, not a false promise of omnipotence. NOVA must clearly communicate when it lacks access, information, or a required capability. Tool access is modular and permission-controlled.
 
-## 2. Recommended visual direction
+The interface should evoke the cinematic sophistication of a futuristic personal AI command environment, while maintaining an original visual identity. JARVIS is an inspiration for atmosphere and interaction quality, not for copied assets, logos, exact layouts, dialogue, or character likeness.
 
-A professional, restrained command-centre interface:
-- Deep charcoal / near-black foundation with a soft neutral surface hierarchy.
-- One restrained accent colour, with a second status colour used only for system states.
-- Crisp typography, generous spacing, clear hierarchy, subtle motion.
-- No constant holograms, excessive glowing borders, or decorative sci-fi clutter.
-- A distinctive NOVA symbol and visual language, original rather than copying JARVIS or Marvel assets.
+## 2. Approved visual identity
 
-The interface should feel premium, calm, intelligent, and readable for long work sessions.
+### Central NOVA core
 
-## 3. Core desktop and web layout
+The defining element is a luminous, spherical energy orb.
 
-### Navigation rail
+- A bright cyan-white inner light with a soft atmospheric halo.
+- Several fine concentric orbital rings, with different speeds and directions.
+- Sparse particles and occasional scanning arcs to give depth and a sense of intelligence.
+- Layered translucent geometry; avoid a flat circle, generic chatbot avatar, or overcomplicated reactor.
+- The orb is the visual anchor, not a decoration competing with the task.
+
+### Orb states and motion
+
+The orb must communicate NOVA's current state at a glance:
+
+| State | Visual behaviour |
+|---|---|
+| Idle | Slow, calm orbital movement; low-intensity breathing glow. |
+| Listening | Rings become more responsive; subtle pulse follows detected speech. |
+| Thinking | Inner light brightens; orbital elements accelerate in a controlled way. |
+| Speaking | Smooth rhythmic light modulation, synchronized with speech where technically possible. |
+| Working | A visible progress arc or orbit marker communicates task progress. |
+| Waiting for approval | Distinct amber/gold accent appears temporarily; cyan remains the identity colour. |
+| Error / offline | Motion settles; a clear status label explains the issue. |
+
+Motion should be smooth and purposeful. Provide a reduced-motion option and avoid rapid flashing.
+
+### Colour system
+
+- Base background: near-black / deep midnight navy.
+- Main accent: electric cyan / ice blue.
+- Primary text: cool white.
+- Secondary text: desaturated blue-grey.
+- Borders and dividers: subtle blue-grey with low contrast.
+- Status colours: green for healthy/complete, amber for approval or attention, red for errors only.
+
+Cyan is the identity colour, not a reason to outline every component in neon. Use glow selectively around the orb, active controls, and important live states.
+
+### Materials and typography
+
+- Dark translucent glass-like panels with restrained blur where supported.
+- Fine borders, layered surfaces, soft shadows and generous spacing.
+- Modern, highly readable sans-serif for interface text.
+- Monospaced typography for timestamps, telemetry, IDs, and technical status.
+- Strong contrast and readable text sizes; no tiny decorative data.
+
+## 3. Desktop and web command environment
+
+### Overall composition
+
+Use a spacious, responsive command-centre layout:
+
+1. **Left navigation rail:** compact, persistent access to major areas.
+2. **Central stage:** the NOVA orb and current conversation / task.
+3. **Right intelligence panel:** contextual information that appears when useful.
+4. **Bottom command dock:** text entry, attachments, and deliberate voice activation.
+5. **Top status strip:** identity, cloud connection, and current system state.
+
+The orb should be prominent on the home/idle state. During a long conversation or document task, it can become smaller or move into a compact presence indicator so content remains the priority.
+
+### Navigation
+
+Initial destinations:
 - Home
 - Conversations
 - Projects
@@ -31,35 +83,50 @@ The interface should feel premium, calm, intelligent, and readable for long work
 - Connected apps
 - Settings
 
-The rail can collapse to icons. Project and task areas should become useful workspaces, not just chat-history folders.
+The rail can collapse to icons. Active navigation uses a restrained cyan marker, not a large glowing button.
 
-### Main workspace
-- A welcoming home state with a clear prompt: “What would you like me to do?”
-- Conversation view with readable message hierarchy, tool activity, progress, and results.
-- Composer supporting text, attachments, and voice input.
-- Long-running tasks remain visible and can be reopened.
+### Central stage
 
-### Context panel
-An optional right-hand panel that appears when useful:
-- Current task plan and progress
-- Files or sources being used
-- Relevant project context
-- Connected tools involved
-- Approval requests
+The home state should feel like entering NOVA's environment:
+- Large central orb with its current state.
+- A concise greeting or status line.
+- A clear command prompt such as “What would you like me to do?”
+- Optional quick actions for common workflows, such as continue a project or review active tasks.
 
-It should not occupy space when it has nothing useful to show.
+When a conversation is active:
+- Keep messages readable and uncluttered.
+- Show tool activity as a compact, expandable activity timeline.
+- Present plans and results clearly.
+- Preserve the orb as a smaller live presence, rather than forcing every message around a giant animation.
 
-### System status
-A compact status area for connection, voice state, active task, and account identity. Listening must never be ambiguous: show a clear microphone/listening indicator and an obvious pause/disable control.
+### Right intelligence panel
+
+Context-aware and collapsible. It can show:
+- Current task plan and progress.
+- Files and sources being used.
+- Relevant project context.
+- Connected tools involved.
+- Approval requests and permission details.
+
+It should remain hidden or minimal when there is nothing useful to show. It must not become a wall of fake telemetry.
+
+### Bottom command dock
+
+- Wide, elegant input field with clear focus state.
+- Text entry and attachment controls.
+- Prominent but deliberate microphone control.
+- Send / stop control appropriate to the current state.
+- Voice listening state always visible; never imply that the microphone is active when it is not.
 
 ## 4. Mobile layout
 
-Use the same design language, adapted rather than squeezed:
-- Conversation as the primary screen.
-- Bottom navigation for Home, Chats, Tasks, and Settings.
-- A prominent voice control that is easy to activate intentionally.
-- Task progress and approvals presented as focused cards or screens.
-- Project/context details open as dedicated views or sheets.
+Adapt the design rather than shrinking the desktop screen:
+- The orb becomes a compact header presence or a focused voice screen.
+- Conversation and task content use the full available width.
+- Bottom navigation: Home, Chats, Tasks, Settings.
+- Voice control is prominent but requires deliberate activation.
+- Project details, memory, and connected apps open as dedicated screens or sheets.
+- Approval requests receive a clear, focused screen with action details.
 
 ## 5. Voice experience
 
@@ -95,14 +162,18 @@ Permissions should be visible, revocable, and scoped by app/action. NOVA must no
 
 The same account should identify the user across web, desktop, and mobile. Conversations and permitted memory sync through the cloud. Devices should show active sessions and allow the user to revoke them.
 
-## 9. Interface decisions still open
+## 9. Implementation principles
 
-Before detailed UI implementation, confirm:
-- Overall visual theme and accent colour.
-- Whether the home screen opens directly into chat or into a dashboard with recent tasks.
-- How prominent the voice control should be.
-- Which navigation destinations belong in the first release.
+- Build the first interface as a responsive web app; reuse its design system for desktop and mobile clients later.
+- Create the orb as a reusable component driven by explicit application states, not by arbitrary animation alone.
+- Keep animation lightweight, with a static/reduced-motion fallback.
+- Do not fabricate live system metrics. Every displayed status must come from a real backend or be clearly labelled as illustrative during prototyping.
+- Keep accessibility, keyboard navigation, contrast, and responsive behaviour in scope from the first implementation.
+- Keep the interface functional without voice or animation support.
 
-## 10. Recommended first-release decision
+## 10. Decisions still open
 
-Start with a responsive web app using the desktop layout above. Keep the conversation as the centre of the experience, with optional task/context panels. Reuse the same design system for desktop and mobile clients later. This gives NOVA a coherent identity without delaying the core assistant behind three separate interface builds.
+- Whether the first screen should be a dedicated orb-first command home or open directly into the last conversation.
+- Exact orb scale and whether it remains visible during long tasks.
+- Which quick actions belong on the home screen.
+- Final navigation labels and first-release scope.
