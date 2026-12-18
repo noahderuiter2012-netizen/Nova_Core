@@ -9,11 +9,14 @@ The `nova-2.0-foundation` branch now contains:
 - Async SQLAlchemy database layer and initial PostgreSQL schema.
 - Clerk-compatible JWT verification boundary.
 - Configurable OpenAI-compatible chat model adapter.
-- Authenticated, account-scoped conversation endpoint.
+- Authenticated, account-scoped chat and conversation history endpoints.
+- Conversation summaries, history retrieval, automatic conversation titles, and capability status endpoint.
 - Dockerfile, environment template, CI workflow, and setup documentation.
 - Original personality and privacy-aware voice specification.
 
-This is an early development foundation, not a deployed production assistant. Managed services and credentials still need to be provisioned and configured.
+- Responsive React + TypeScript web client with the minimalist cyan-orb interface and Clerk sign-in integration.
+
+This is an early development foundation, not a deployed production assistant. The web client and backend are not yet deployed or connected to provisioned cloud services. Managed services and credentials still need to be provisioned and configured.
 
 ## Backend quick start
 
@@ -32,7 +35,20 @@ uvicorn nova_core.main:app --reload
 
 Copy `.env.example` to `.env` and configure database, Clerk JWT, and AI provider values. Never commit `.env` or expose provider credentials in client apps.
 
-See [Phase 1 setup](PHASE1_SETUP.md), [architecture](ARCHITECTURE.md), [implementation plan](IMPLEMENTATION_PLAN.md), and [personality guide](PERSONALITY.md).
+## Web client quick start
+
+Requirements: Node.js 20+ and a Clerk application.
+
+```bash
+cd nova2/frontend
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+Set `VITE_CLERK_PUBLISHABLE_KEY` and `VITE_NOVA_API_URL` in `.env.local`. Configure the backend CORS allowlist to include the web client's origin. Keep all model-provider secrets on the backend.
+
+See the [web client setup](frontend/README.md), [Phase 1 setup](PHASE1_SETUP.md), [architecture](ARCHITECTURE.md), [implementation plan](IMPLEMENTATION_PLAN.md), and [personality guide](PERSONALITY.md).
 
 ## Principles
 
