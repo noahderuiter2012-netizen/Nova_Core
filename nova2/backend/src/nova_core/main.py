@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from nova_core.chat import router as chat_router
 from nova_core.conversations import router as conversations_router
+from nova_core.tasks import router as tasks_router
 from nova_core.config import settings
 
 app = FastAPI(
@@ -23,6 +24,7 @@ app.add_middleware(
 )
 app.include_router(chat_router, prefix=settings.nova_api_prefix)
 app.include_router(conversations_router, prefix=settings.nova_api_prefix)
+app.include_router(tasks_router, prefix=settings.nova_api_prefix)
 
 
 @app.get("/health/live", tags=["health"])
@@ -38,7 +40,7 @@ async def capabilities() -> dict[str, object]:
         "ai": {"configured": bool(settings.ai_api_key and settings.ai_model)},
         "authentication": {"configured": bool(settings.auth_jwks_url and settings.auth_issuer)},
         "database": {"configured": bool(settings.database_url)},
-        "features": ["chat", "conversation_history"],
+        "features": ["chat", "conversation_history", "task_planning", "tool_registry"],
     }
 
 
