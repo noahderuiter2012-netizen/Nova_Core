@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from nova_core.chat import router as chat_router
+from nova_core.config import settings
 from nova_core.conversations import router as conversations_router
 from nova_core.memories import router as memories_router
 from nova_core.tasks import router as tasks_router
