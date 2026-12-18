@@ -12,7 +12,7 @@ from nova_core.tasks import router as tasks_router
 app = FastAPI(
     title="NOVA Core",
     version="2.0.0",
-    description="Cloud-first personal AI platform API.",
+    description="Local-first personal AI platform API.",
 )
 
 origins = [origin.strip() for origin in settings.nova_allowed_origins.split(",") if origin.strip()]
@@ -37,9 +37,16 @@ async def liveness() -> dict[str, str]:
 @app.get("/health/capabilities", tags=["health"])
 async def capabilities() -> dict[str, object]:
     """Expose configured capabilities without leaking credentials or secret values."""
+    provider = settings.ai_provider.strip().lower()
+    credentials_ready = provider == "ollama" or bool(settings.ai_api_key)
     return {
         "service": settings.nova_service_name,
-        "ai": {"configured": bool(settings.ai_api_key and settings.ai_model)},
+        "ai": {
+            "provider": provider,
+            "configured": provider in {"ollama", "openai_compatible"}
+            and credentials_ready
+            and bool(settings.ai_model),
+        },
         "authentication": {"configured": bool(settings.auth_jwks_url and settings.auth_issuer)},
         "database": {"configured": bool(settings.database_url)},
         "features": ["chat", "conversation_history", "task_planning", "tool_registry", "guarded_tool_invocation", "explicit_memory"],
