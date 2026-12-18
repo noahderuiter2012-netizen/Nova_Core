@@ -58,65 +58,30 @@ Cyan is the identity colour, not a reason to outline every component in neon. Us
 - Monospaced typography for timestamps, telemetry, IDs, and technical status.
 - Strong contrast and readable text sizes; no tiny decorative data.
 
-## 3. Desktop and web command environment
+## 3. First-release home screen
 
-### Overall composition
+The first NOVA screen is intentionally minimal. It should feel calm, premium, and immediately recognizable.
 
-Use a spacious, responsive command-centre layout:
+- Near-black background with generous empty space.
+- NOVA wordmark, kept small and understated.
+- One large cyan energy orb in the centre.
+- A short status line beneath the orb (for example: "Online" or "Listening").
+- One simple command field near the bottom, supporting text and deliberate microphone activation.
+- No permanent sidebars, telemetry cards, dashboards, or decorative data on the home screen.
 
-1. **Left navigation rail:** compact, persistent access to major areas.
-2. **Central stage:** the NOVA orb and current conversation / task.
-3. **Right intelligence panel:** contextual information that appears when useful.
-4. **Bottom command dock:** text entry, attachments, and deliberate voice activation.
-5. **Top status strip:** identity, cloud connection, and current system state.
+The orb is the visual focus. Its glow and orbital movement should be subtle enough that the interface remains comfortable to look at for long periods.
 
-The orb should be prominent on the home/idle state. During a long conversation or document task, it can become smaller or move into a compact presence indicator so content remains the priority.
+### Conversation view
+
+When the user starts a conversation, show a clean, readable chat view. Keep the orb as a small presence indicator rather than letting it compete with the conversation. Tool activity and task progress should appear only when relevant.
 
 ### Navigation
 
-Initial destinations:
-- Home
-- Conversations
-- Projects
-- Tasks
-- Memory
-- Connected apps
-- Settings
+Keep secondary destinations out of the main visual stage. Conversations, projects, tasks, memory, connected apps, and settings can be reached through a compact menu. Do not display every destination at once.
 
-The rail can collapse to icons. Active navigation uses a restrained cyan marker, not a large glowing button.
+### Context and approvals
 
-### Central stage
-
-The home state should feel like entering NOVA's environment:
-- Large central orb with its current state.
-- A concise greeting or status line.
-- A clear command prompt such as “What would you like me to do?”
-- Optional quick actions for common workflows, such as continue a project or review active tasks.
-
-When a conversation is active:
-- Keep messages readable and uncluttered.
-- Show tool activity as a compact, expandable activity timeline.
-- Present plans and results clearly.
-- Preserve the orb as a smaller live presence, rather than forcing every message around a giant animation.
-
-### Right intelligence panel
-
-Context-aware and collapsible. It can show:
-- Current task plan and progress.
-- Files and sources being used.
-- Relevant project context.
-- Connected tools involved.
-- Approval requests and permission details.
-
-It should remain hidden or minimal when there is nothing useful to show. It must not become a wall of fake telemetry.
-
-### Bottom command dock
-
-- Wide, elegant input field with clear focus state.
-- Text entry and attachment controls.
-- Prominent but deliberate microphone control.
-- Send / stop control appropriate to the current state.
-- Voice listening state always visible; never imply that the microphone is active when it is not.
+Show task details, sources, files, and approval requests only when a task actually needs them. Never fabricate telemetry or activity. Every displayed status must come from the backend or be clearly marked as illustrative during prototyping.
 
 ## 4. Mobile layout
 
