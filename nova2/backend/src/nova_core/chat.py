@@ -75,6 +75,10 @@ async def send_message(
     except ModelUnavailable as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
+    if not history and conversation.title == "New conversation":
+        cleaned_title = " ".join(body.message.split())
+        conversation.title = cleaned_title[:197] + ("..." if len(cleaned_title) > 200 else "")
+
     session.add(Message(conversation_id=conversation.id, role="user", content=body.message))
     session.add(Message(conversation_id=conversation.id, role="assistant", content=answer))
     await session.commit()
