@@ -9,7 +9,7 @@ FastAPI modular monolith for NOVA 2.0.
 - `db.py`: async SQLAlchemy engine and request-scoped sessions.
 - `models.py`: initial user, conversation, and message models.
 - `identity.py`: Clerk-compatible JWT verification using configured issuer and JWKS.
-- `intelligence.py`: provider-neutral protocol and OpenAI-compatible chat adapter.
+- `intelligence.py`: provider-neutral protocol and OpenAI-compatible chat adapter. Local-only mode is enforced by default; hosted providers are blocked unless explicitly enabled.
 - `chat.py`: authenticated conversation endpoint with account ownership checks.
 
 ## API
@@ -20,7 +20,7 @@ FastAPI modular monolith for NOVA 2.0.
 
 The chat endpoint expects `{"message":"Hello, Nova"}` and optionally a `conversation_id` to continue a conversation.
 
-See [Phase 1 setup](../PHASE1_SETUP.md). Configure secrets in a local `.env`; never commit credentials.
+See [Phase 1 setup](../PHASE1_SETUP.md). `AI_LOCAL_ONLY=true` is the default and prevents external model calls. Configure settings in a local `.env`; never commit credentials. The phone-first model integration plan is in [Android Local AI](../ANDROID_LOCAL_AI.md).
 
 
 ## Conversation API
