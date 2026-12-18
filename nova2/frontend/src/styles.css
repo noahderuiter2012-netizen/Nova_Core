@@ -25,3 +25,8 @@
 .local-shell .composer{margin-top:12px}
 .local-shell .footnote{margin-bottom:2px}
 @media(max-width:760px){.local-model-panel{margin-top:22px}.local-shell .main-stage{grid-column:1;grid-row:2}}
+
+.local-model-inline{width:min(720px,100%);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:10px 0;border:1px solid rgba(98,223,255,.16);border-radius:9px;background:rgba(12,21,29,.72)}
+.local-model-inline span{color:#8da2af;font-size:11px}
+.local-model-inline .signin-button{margin:0;white-space:nowrap}
+@media(max-width:760px){.local-model-inline{align-items:flex-start;flex-direction:column}.local-model-inline .signin-button{width:100%}}
