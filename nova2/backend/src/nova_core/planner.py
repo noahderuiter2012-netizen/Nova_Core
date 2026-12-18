@@ -5,7 +5,7 @@ from typing import Protocol
 
 from pydantic import BaseModel, Field, ValidationError
 
-from nova_core.tool_registry import ToolDefinition, ToolPolicy, ToolRegistry
+from nova_core.tool_registry import ToolPolicy, ToolRegistry
 
 
 class PlannerModel(Protocol):
