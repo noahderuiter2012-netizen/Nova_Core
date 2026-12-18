@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { useAuth, useUser, SignInButton, UserButton } from "@clerk/clerk-react";
+import { useAuth, SignInButton, UserButton } from "@clerk/clerk-react";
 import { ArrowUp, AudioLines, Menu, Plus, Sparkles, X } from "lucide-react";
 
 const API = import.meta.env.VITE_NOVA_API_URL || "http://localhost:8000/api/v1";
@@ -9,7 +9,6 @@ type Conversation = { id: string; title: string; created_at: string };
 
 function Workspace() {
   const auth = useAuth();
-  const user = useUser();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
