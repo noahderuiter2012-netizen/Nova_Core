@@ -11,6 +11,11 @@
 - [x] Clerk-compatible JWT verification boundary using issuer/JWKS validation.
 - [x] Provider-independent chat interface with an OpenAI-compatible adapter.
 - [x] Authenticated chat endpoint with per-account conversation ownership checks.
+- [x] Account-scoped conversation listing and history retrieval endpoints.
+- [x] Automatic titles for new conversations and latest-message context selection.
+- [x] Capability-status endpoint that reports configuration without exposing secrets.
+- [x] Initial responsive React + TypeScript web client with cyan orb, Clerk sign-in, chat, and conversation history.
+- [x] Frontend build workflow added to GitHub Actions (execution still needs verification).
 - [x] Environment template, Dockerfile, and GitHub Actions workflow.
 - [x] Original Nova personality and privacy-aware voice specification.
 
@@ -20,6 +25,7 @@
 - [ ] Choose an AI provider/model and configure server-side credentials.
 - [ ] Run CI to green after the initial lint fix.
 - [ ] Add integration tests using a disposable test database and mocked model provider.
+- [ ] Verify frontend production build and authenticated frontend-to-backend flow.
 - [ ] Provision cloud API hosting and configure secrets.
 - [ ] Verify authenticated requests and persistence end-to-end.
 
@@ -33,9 +39,11 @@
 - The service works without Noah's PC being online.
 
 ## Phase 2 — Cross-device identity and persistence
-- Finish hosted sign-in and account lifecycle.
-- Add device/session management and revocation.
-- Add conversation listing, retrieval, rename, and deletion endpoints.
+- [x] Initial Clerk sign-in integration in the web client.
+- [x] Conversation listing and retrieval endpoints.
+- [ ] Finish hosted sign-in and account lifecycle configuration.
+- [ ] Add device/session management and revocation.
+- [ ] Add conversation rename and deletion endpoints.
 - Add data export and account deletion workflows.
 
 **Exit:** Noah can sign in from multiple devices and access the same securely scoped conversation history.
@@ -68,7 +76,8 @@
 - Add image/document understanding and scoped integrations.
 
 ## Phase 7 — Local compute and clients
-- Build the local worker enrollment protocol.
+- [x] Initial responsive web client foundation (not yet production-ready).
+- [ ] Build the local worker enrollment protocol.
 - Use outbound authenticated connections and revocable device credentials.
 - Add job capability matching and cloud fallback.
 - Build the production web experience, then desktop and mobile clients.
