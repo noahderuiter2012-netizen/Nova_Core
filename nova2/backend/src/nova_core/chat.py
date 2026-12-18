@@ -29,8 +29,8 @@ class ChatResponse(BaseModel):
 @router.post("", response_model=ChatResponse)
 async def send_message(
     body: ChatRequest,
-    principal: Principal = Depends(get_current_principal),
-    session: AsyncSession = Depends(get_session),
+    principal: Principal = Depends(get_current_principal),  # noqa: B008
+    session: AsyncSession = Depends(get_session),  # noqa: B008
 ) -> ChatResponse:
     user = await session.get(User, principal.user_id)
     if user is None:
