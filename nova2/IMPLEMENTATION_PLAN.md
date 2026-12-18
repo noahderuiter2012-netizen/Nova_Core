@@ -57,15 +57,19 @@
 **Exit:** A signed-in user can have a reliable streaming conversation across devices.
 
 ## Phase 4 — Memory and projects
-- Add explicit memory capture and user review.
-- Add semantic retrieval with pgvector.
+- [x] Add explicit memory capture and user review API.
+- [x] Store account-scoped memory items in PostgreSQL (migration 002).
+- [x] Include saved memories in chat context with instruction-boundary wording.
+- [ ] Add semantic retrieval with pgvector.
 - Add project workspaces and document ingestion.
 - Add memory correction, export, and deletion.
 
 ## Phase 5 — Agent and permissions
-- Add a task state machine and background worker queue.
-- Add typed tool registry and risk declarations.
-- Add policy evaluation and action-bound approvals.
+- [x] Add structured task planning endpoint with schema-validated plans.
+- [x] Add typed allowlisted tool registry and risk/approval declarations.
+- [x] Add restricted calculator and UTC clock tools.
+- [ ] Add persistent task state machine and background worker queue.
+- [ ] Add policy evaluation and action-bound approvals.
 - Add execution logs, retries, cancellation, and recovery.
 
 ## Phase 6 — Voice, vision, and integrations
