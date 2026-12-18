@@ -67,3 +67,59 @@ async def test_hosted_provider_requires_api_key_when_explicitly_enabled(monkeypa
 
     with pytest.raises(ModelUnavailable, match="API key"):
         await OpenAICompatibleChat().reply([{"role": "user", "content": "Hello"}])
+
+
+class FakeStreamingResponse:
+    def raise_for_status(self):
+        return None
+
+    async def aiter_lines(self):
+        yield 'data: {"choices":[{"delta":{"content":"Hello "}}]}'
+        yield 'data: {"choices":[{"delta":{"content":"from NOVA"}}]}'
+        yield "data: [DONE]"
+
+
+class FakeStreamContext:
+    async def __aenter__(self):
+        return FakeStreamingResponse()
+
+    async def __aexit__(self, *args):
+        return None
+
+
+class FakeStreamingClient:
+    def __init__(self, **kwargs):
+        self.call = None
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        return None
+
+    def stream(self, method, url, **kwargs):
+        self.call = (method, url, kwargs)
+        return FakeStreamContext()
+
+
+@pytest.mark.asyncio
+async def test_ollama_streams_text_chunks_without_api_key(monkeypatch):
+    client = FakeStreamingClient()
+    monkeypatch.setattr("nova_core.intelligence.httpx.AsyncClient", lambda **kwargs: client)
+    monkeypatch.setattr(settings, "ai_local_only", True)
+    monkeypatch.setattr(settings, "ai_provider", "ollama")
+    monkeypatch.setattr(settings, "ai_base_url", "http://127.0.0.1:11434/v1")
+    monkeypatch.setattr(settings, "ai_api_key", "")
+    monkeypatch.setattr(settings, "ai_model", "qwen2.5:3b")
+
+    chunks = [
+        chunk async for chunk in OpenAICompatibleChat().stream_reply(
+            [{"role": "user", "content": "Hello"}]
+        )
+    ]
+
+    assert chunks == ["Hello ", "from NOVA"]
+    assert client.call[0] == "POST"
+    assert client.call[1] == "http://127.0.0.1:11434/v1/chat/completions"
+    assert client.call[2]["headers"] == {}
+    assert client.call[2]["json"]["stream"] is True
