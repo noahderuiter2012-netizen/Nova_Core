@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import type { MLCEngine } from "@mlc-ai/web-llm";
-import { ArrowUp, Cpu, Plus, Sparkles, Trash2 } from "lucide-react";
+import { ArrowUp, Cpu, Search, Sparkles, Trash2 } from "lucide-react";
 
 const MODEL_ID = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
 const HISTORY_KEY = "nova.local.chat.v1";
@@ -43,6 +43,7 @@ export default function LocalWorkspace() {
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState("AI model not loaded");
   const [notice, setNotice] = useState("");
+  const [searchEnabled, setSearchEnabled] = useState(false);
 
   useEffect(() => {
     try {
@@ -80,6 +81,22 @@ export default function LocalWorkspace() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function searchKnowledge(query: string): Promise<string> {
+    const url = new URL("https://en.wikipedia.org/w/api.php");
+    url.search = new URLSearchParams({
+      action: "query", list: "search", srsearch: query, format: "json",
+      origin: "*", srlimit: "4",
+    }).toString();
+    const response = await fetch(url.toString(), { headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error(`Knowledge search failed (${response.status}).`);
+    const data = await response.json();
+    const results = data?.query?.search;
+    if (!Array.isArray(results) || results.length === 0) return "No Wikipedia results were found.";
+    return results.map((item: { title: string; snippet: string }) =>
+      `- ${item.title}: ${item.snippet.replace(/<[^>]*>/g, "")} (https://en.wikipedia.org/wiki/${encodeURIComponent(item.title.replace(/ /g, "_"))})`
+    ).join("\\n");
   }
 
   async function sendMessage(event: FormEvent) {
@@ -194,6 +211,9 @@ export default function LocalWorkspace() {
         <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={onComposerKeyDown}
           placeholder={busy ? "NOVA is responding..." : "Message NOVA..."} rows={1} disabled={busy} />
         <div className="composer-tools">
+          <button type="button" className={`mode-toggle ${searchEnabled ? "mode-active" : ""}`} onClick={() => setSearchEnabled(value => !value)} disabled={busy} aria-pressed={searchEnabled}>
+            <Search size={13} /> {searchEnabled ? "Knowledge search on" : "Search knowledge"}
+          </button>
           <span className="composer-hint"><Cpu size={14} /> Runs on this device</span>
           <button className="send-button" type="submit" disabled={busy || !input.trim()} aria-label="Send message"><ArrowUp size={18} /></button>
         </div>
