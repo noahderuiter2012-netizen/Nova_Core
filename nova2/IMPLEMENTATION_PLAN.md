@@ -4,7 +4,8 @@
 
 ### Implemented in the foundation branch
 - [x] Isolated `nova2/` foundation on `nova-2.0-foundation`.
-- [x] Cloud-first architecture and optional local-compute trust boundary.
+- [x] Local-first AI configuration with Ollama as the no-API-key default.
+- [x] OpenAI-compatible adapter supports local Ollama and optional hosted providers.
 - [x] FastAPI service with liveness/readiness endpoints.
 - [x] Async SQLAlchemy database session layer and initial account/conversation/message models.
 - [x] Initial PostgreSQL schema migration.
@@ -13,20 +14,18 @@
 - [x] Authenticated chat endpoint with per-account conversation ownership checks.
 - [x] Account-scoped conversation listing and history retrieval endpoints.
 - [x] Automatic titles for new conversations and latest-message context selection.
-- [x] Capability-status endpoint that reports configuration without exposing secrets.
+- [x] Capability-status endpoint that reports configured AI provider without exposing credentials.
 - [x] Initial responsive React + TypeScript web client with cyan orb, Clerk sign-in, chat, and conversation history.
-- [x] Frontend build workflow added to GitHub Actions (execution still needs verification).
 - [x] Environment template, Dockerfile, and GitHub Actions workflow.
 - [x] Original Nova personality and privacy-aware voice specification.
 
 ### Still required before Phase 1 can be called complete
-- [ ] Provision managed PostgreSQL and apply the SQL migration.
-- [ ] Create Clerk application and configure JWT issuer/JWKS values.
-- [ ] Choose an AI provider/model and configure server-side credentials.
-- [ ] Run CI to green after the initial lint fix.
+- [ ] Provision a free/locally managed PostgreSQL database and apply SQL migrations.
+- [ ] Configure sign-in for the web app.
+- [ ] Install Ollama and a suitable local model on a compatible computer.
 - [ ] Add integration tests using a disposable test database and mocked model provider.
 - [ ] Verify frontend production build and authenticated frontend-to-backend flow.
-- [ ] Provision cloud API hosting and configure secrets.
+- [ ] Establish a zero-cost hosting approach without enabling paid services.
 - [ ] Verify authenticated requests and persistence end-to-end.
 
 ### Acceptance criteria
@@ -36,22 +35,22 @@
 - No secrets are committed.
 - Unauthenticated requests cannot access chat data.
 - A user can only access conversations belonging to their authenticated account.
-- The service works without Noah's PC being online.
+- Local AI requests work without a paid API key.
 
 ## Phase 2 — Cross-device identity and persistence
-- [x] Initial Clerk sign-in integration in the web client.
+- [x] Initial sign-in integration in the web client.
 - [x] Conversation listing and retrieval endpoints.
 - [ ] Finish hosted sign-in and account lifecycle configuration.
 - [ ] Add device/session management and revocation.
 - [ ] Add conversation rename and deletion endpoints.
 - Add data export and account deletion workflows.
 
-**Exit:** Noah can sign in from multiple devices and access the same securely scoped conversation history.
+**Exit:** The user can sign in from multiple devices and access the same securely scoped conversation history.
 
 ## Phase 3 — Intelligence and personality
-- Add model configuration and routing.
-- Add streaming responses.
-- Add prompt versioning, safety checks, usage limits, and model-failure handling.
+- [x] Configurable local-first model connection.
+- [ ] Add streaming responses.
+- [ ] Add prompt versioning, safety checks, usage limits, and model-failure handling.
 - Refine Nova's original JARVIS-inspired personality.
 
 **Exit:** A signed-in user can have a reliable streaming conversation across devices.
@@ -72,7 +71,6 @@
 - [x] Enforce that only read-only tools may run automatically; sensitive tools are blocked.
 - [x] Add restricted calculator and UTC clock tools.
 - [x] Add authenticated, policy-guarded invocation endpoint for allowlisted tools.
-- [x] Add authenticated API for invoking only policy-approved tools.
 - [ ] Add persistent task state machine and background worker queue.
 - [ ] Add action-bound approval records, expiry, and audit history.
 - [ ] Add policy evaluation and action-bound approvals.
