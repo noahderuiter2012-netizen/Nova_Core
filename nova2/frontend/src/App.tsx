@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { useAuth, SignInButton, UserButton } from "@clerk/clerk-react";
 import { ArrowUp, AudioLines, Menu, Plus, Sparkles, X } from "lucide-react";
 
@@ -126,9 +127,7 @@ function Workspace() {
             </div>
             {!signedIn && (
               <div className="auth-note">
-                {!authConfigured
-                  ? "Authentication is not configured yet. Add your Clerk publishable key to enable sign-in."
-                  : <><SignInButton mode="modal"><button className="signin-button">Sign in to begin</button></SignInButton><span>Your conversations stay linked to your account.</span></>}
+                <><SignInButton mode="modal"><button className="signin-button">Sign in to begin</button></SignInButton><span>Your conversations stay linked to your account.</span></>
               </div>
             )}
           </div>
