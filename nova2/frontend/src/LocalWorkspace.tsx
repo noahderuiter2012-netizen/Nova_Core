@@ -177,6 +177,12 @@ export default function LocalWorkspace() {
             ))}
             {busy && <div className="thinking"><span /> NOVA is thinking</div>}
           </div></div>
+          {!ready && <div className="local-model-inline">
+            <span>{status}{loading ? ` · ${progress}%` : ""}</span>
+            <button className="signin-button" onClick={() => void loadModel()} disabled={loading}>
+              {loading ? "Preparing local AI..." : "Load local AI to continue"}
+            </button>
+          </div>}
         </section>
       )}
 
