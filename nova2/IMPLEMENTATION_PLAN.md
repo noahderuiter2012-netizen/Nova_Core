@@ -59,6 +59,7 @@
 ## Phase 4 — Memory and projects
 - [x] Add explicit memory capture and user review API.
 - [x] Store account-scoped memory items in PostgreSQL (migration 002).
+- [x] Add web UI to explicitly save, review, and delete memories.
 - [x] Include saved memories in chat context with instruction-boundary wording.
 - [ ] Add semantic retrieval with pgvector.
 - Add project workspaces and document ingestion.
@@ -66,9 +67,11 @@
 
 ## Phase 5 — Agent and permissions
 - [x] Add structured task planning endpoint with schema-validated plans.
+- [x] Add web UI task-planning mode with visible tool arguments and approval flags.
 - [x] Add typed allowlisted tool registry and risk/approval declarations.
 - [x] Enforce that only read-only tools may run automatically; sensitive tools are blocked.
 - [x] Add restricted calculator and UTC clock tools.
+- [x] Add authenticated, policy-guarded invocation endpoint for allowlisted tools.
 - [x] Add authenticated API for invoking only policy-approved tools.
 - [ ] Add persistent task state machine and background worker queue.
 - [ ] Add action-bound approval records, expiry, and audit history.
