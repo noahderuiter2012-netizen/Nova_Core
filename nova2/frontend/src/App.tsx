@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useAuth, SignInButton, UserButton } from "@clerk/clerk-react";
 import { ArrowUp, AudioLines, Brain, Menu, Plus, Sparkles, Trash2, X } from "lucide-react";
+import LocalWorkspace from "./LocalWorkspace";
 
 const API = import.meta.env.VITE_NOVA_API_URL || "http://localhost:8000/api/v1";
 
@@ -304,5 +305,5 @@ function Preview() {
 }
 
 export default function App({ authConfigured }: { authConfigured: boolean }) {
-  return authConfigured ? <Workspace /> : <Preview />;
+  return authConfigured ? <Workspace /> : <LocalWorkspace />;
 }
