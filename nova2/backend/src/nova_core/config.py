@@ -21,10 +21,12 @@ class Settings(BaseSettings):
     auth_issuer: str = ""
     auth_audience: str = ""
 
-    ai_base_url: str = "https://api.openai.com/v1"
+    # Local-first default: Ollama exposes an OpenAI-compatible endpoint without an API key.
+    ai_provider: str = "ollama"
+    ai_base_url: str = "http://127.0.0.1:11434/v1"
     ai_api_key: str = ""
     ai_model: str = ""
-    ai_timeout_seconds: float = 45.0
+    ai_timeout_seconds: float = 120.0
 
 
 settings = Settings()
