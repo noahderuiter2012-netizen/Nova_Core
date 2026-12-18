@@ -39,6 +39,7 @@ The chat endpoint includes the latest 30 stored messages as model context. Conve
 
 - `POST /api/v1/tasks/plan` — create a validated task proposal. Planning does not execute tools.
 - `GET /api/v1/tasks/tools` — list the allowlisted tools and their risk/approval policies.
+- `POST /api/v1/tasks/tools/{tool_name}/invoke` — invoke a registered tool only when its policy permits automatic use; approval-required tools are denied.
 - `GET /api/v1/memories` — list the signed-in user's saved memory items.
 - `POST /api/v1/memories` — explicitly save a memory item with `content` and optional `category`.
 - `DELETE /api/v1/memories/{memory_id}` — delete one of the signed-in user's memory items.
