@@ -71,22 +71,24 @@ class OpenAICompatibleChat:
         payload = {"model": settings.ai_model, "messages": messages, "stream": True}
 
         try:
-            async with httpx.AsyncClient(timeout=settings.ai_timeout_seconds) as client:
-                async with client.stream("POST", url, headers=headers, json=payload) as response:
-                    response.raise_for_status()
-                    async for line in response.aiter_lines():
-                        if not line.startswith("data:"):
-                            continue
-                        data = line[5:].strip()
-                        if data == "[DONE]":
-                            break
-                        try:
-                            chunk = json.loads(data)
-                            content = chunk["choices"][0]["delta"].get("content")
-                        except (json.JSONDecodeError, KeyError, IndexError, TypeError):
-                            continue
-                        if isinstance(content, str) and content:
-                            yield content
+            async with (
+                httpx.AsyncClient(timeout=settings.ai_timeout_seconds) as client,
+                client.stream("POST", url, headers=headers, json=payload) as response,
+            ):
+                response.raise_for_status()
+                async for line in response.aiter_lines():
+                    if not line.startswith("data:"):
+                        continue
+                    data = line[5:].strip()
+                    if data == "[DONE]":
+                        break
+                    try:
+                        chunk = json.loads(data)
+                        content = chunk["choices"][0]["delta"].get("content")
+                    except (json.JSONDecodeError, KeyError, IndexError, TypeError):
+                        continue
+                    if isinstance(content, str) and content:
+                        yield content
         except (httpx.HTTPError, ValueError) as exc:
             raise ModelUnavailable(
                 "Local Ollama is unavailable; start Ollama and check the model name."
