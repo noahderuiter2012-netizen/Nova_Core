@@ -111,6 +111,12 @@ class ToolRegistry:
         name = tool.definition.name
         if name in self._tools:
             raise ValueError(f"Tool already registered: {name}")
+        risk = tool.definition.risk
+        policy = tool.definition.policy
+        if risk == ToolRisk.SENSITIVE and policy != ToolPolicy.BLOCKED:
+            raise ValueError("Sensitive tools must be blocked by policy")
+        if risk != ToolRisk.READ_ONLY and policy == ToolPolicy.AUTO:
+            raise ValueError("Only read-only tools may run automatically")
         self._tools[name] = tool
 
     def definitions(self) -> list[ToolDefinition]:
