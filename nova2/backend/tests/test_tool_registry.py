@@ -56,3 +56,22 @@ def test_registry_invokes_validated_safe_tool() -> None:
 def test_registry_rejects_extra_tool_arguments() -> None:
     with pytest.raises(ValidationError):
         registry.invoke("calculator", {"expression": "7 * 6", "extra": "not allowed"})
+
+
+def test_registry_rejects_automatic_external_side_effect_tools() -> None:
+    class EmptyArgs(BaseModel):
+        pass
+
+    guarded = ToolRegistry()
+    with pytest.raises(ValueError, match="Only read-only tools"):
+        guarded.register(RegisteredTool(
+            definition=ToolDefinition(
+                name="send_email",
+                description="Send an email.",
+                risk=ToolRisk.EXTERNAL_SIDE_EFFECT,
+                policy=ToolPolicy.AUTO,
+                parameters={},
+            ),
+            argument_model=EmptyArgs,
+            handler=lambda _: {"sent": True},
+        ))
