@@ -24,5 +24,5 @@ def test_capabilities_reports_configuration_without_secrets() -> None:
     assert "ai" in payload
     assert "authentication" in payload
     assert "database" in payload
-    assert payload["features"] == ["chat", "conversation_history"]
+    assert payload["features"] == ["chat", "conversation_history", "task_planning", "tool_registry", "explicit_memory"]
     assert "api_key" not in payload
