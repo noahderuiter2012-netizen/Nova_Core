@@ -40,7 +40,7 @@ async def test_planner_rejects_invalid_tool_arguments() -> None:
     model = FakeModel(
         '{"goal":"Calculate","summary":"Use the calculator.",'
         '"steps":[{"id":1,"title":"Calculate","description":"Evaluate the expression.",'
-        '"tool_name":"calculator","tool_arguments":{"expression":"__import__(\\\"os\\\")"},'
+        '"tool_name":"calculator","tool_arguments":{"expression":"2 + 2","unexpected":true},'
         '"requires_approval":false}],"user_input_needed":[]}'
     )
     with pytest.raises(ValueError, match="invalid tool arguments"):
