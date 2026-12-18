@@ -17,7 +17,7 @@ async def test_planner_validates_and_returns_plan() -> None:
     model = FakeModel(
         '{"goal":"Calculate a total","summary":"Use the calculator.",'
         '"steps":[{"id":1,"title":"Calculate","description":"Add the values.",'
-        '"tool_name":"calculator","requires_approval":false}],"user_input_needed":[]}'
+        '"tool_name":"calculator","tool_arguments":{"expression":"12 + 8"},"requires_approval":false}],"user_input_needed":[]}'
     )
     plan = await TaskPlanner(model, registry).create_plan("Add 12 and 8")
     assert plan.goal == "Calculate a total"
