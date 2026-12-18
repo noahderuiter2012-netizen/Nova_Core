@@ -125,7 +125,7 @@ function Workspace() {
           `**Plan: ${plan.goal}**`,
           plan.summary,
           ...plan.steps.map((step: { id: number; title: string; description: string; tool_name?: string | null; requires_approval: boolean }) =>
-            `${step.id}. ${step.title} — ${step.description}${step.tool_name ? ` (tool: ${step.tool_name})` : ""}${step.requires_approval ? " [approval required]" : ""}`),
+            `${step.id}. ${step.title} — ${step.description}${step.tool_name ? ` (tool: ${step.tool_name}, arguments: ${JSON.stringify(step.tool_arguments)})` : ""}${step.requires_approval ? " [approval required]" : ""}`),
           ...(plan.user_input_needed.length ? [`Information needed: ${plan.user_input_needed.join("; ")}`] : []),
           "",
           "This is a proposal only. No actions have been executed.",
