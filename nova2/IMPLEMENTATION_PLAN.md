@@ -67,8 +67,11 @@
 ## Phase 5 — Agent and permissions
 - [x] Add structured task planning endpoint with schema-validated plans.
 - [x] Add typed allowlisted tool registry and risk/approval declarations.
+- [x] Enforce that only read-only tools may run automatically; sensitive tools are blocked.
 - [x] Add restricted calculator and UTC clock tools.
+- [x] Add authenticated API for invoking only policy-approved tools.
 - [ ] Add persistent task state machine and background worker queue.
+- [ ] Add action-bound approval records, expiry, and audit history.
 - [ ] Add policy evaluation and action-bound approvals.
 - Add execution logs, retries, cancellation, and recovery.
 
