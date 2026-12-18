@@ -16,14 +16,23 @@ class ChatModel(Protocol):
 
 
 class OpenAICompatibleChat:
-    """Small adapter for providers exposing the OpenAI Chat Completions API."""
+    """Adapter for OpenAI-compatible providers, including local Ollama."""
 
     async def reply(self, messages: list[dict[str, str]]) -> str:
-        if not settings.ai_api_key or not settings.ai_model:
-            raise ModelUnavailable("AI provider is not configured")
+        provider = settings.ai_provider.strip().lower()
+        if provider not in {"ollama", "openai_compatible"}:
+            raise ModelUnavailable(f"Unsupported AI provider: {provider}")
+        if not settings.ai_model:
+            raise ModelUnavailable("AI model is not configured")
+        if provider == "openai_compatible" and not settings.ai_api_key:
+            raise ModelUnavailable("AI API key is not configured")
 
         url = settings.ai_base_url.rstrip("/") + "/chat/completions"
-        headers = {"Authorization": f"Bearer {settings.ai_api_key}"}
+        headers = (
+            {"Authorization": f"Bearer {settings.ai_api_key}"}
+            if provider == "openai_compatible"
+            else {}
+        )
         payload = {"model": settings.ai_model, "messages": messages}
 
         try:
@@ -36,4 +45,8 @@ class OpenAICompatibleChat:
                     raise ModelUnavailable("Model returned an empty response")
                 return answer.strip()
         except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
-            raise ModelUnavailable("AI provider request failed") from exc
+            raise ModelUnavailable(
+                "Local Ollama is unavailable; start Ollama and check the model name."
+                if provider == "ollama"
+                else "AI provider request failed"
+            ) from exc
