@@ -101,3 +101,15 @@
 3. Add tests with each backend capability.
 4. Do not mark a feature complete until its acceptance criteria pass.
 5. Prefer a modular monolith until real operational pressure justifies service extraction.
+
+## Phase 8 — Live chat artifacts and generated visuals
+- [x] Define product architecture and safety requirements in [LIVE_CHAT_ARTIFACTS.md](./LIVE_CHAT_ARTIFACTS.md).
+- [ ] Define versioned, typed artifact schemas and server-side validation.
+- [ ] Add artifact events to chat responses and streaming protocol.
+- [ ] Build trusted React renderers for lists, collections and tables.
+- [ ] Add account-scoped artifact save/edit/refresh/delete.
+- [ ] Add a YouTube read-only OAuth connector and paginated subscription retrieval.
+- [ ] Build a user-editable YouTube subscriptions dashboard.
+- [ ] Add an independent image-generation provider interface after validating a zero-cost local option.
+
+**Exit:** NOVA can turn a natural-language request into a safe, editable artifact inside chat, with external data accessed only through explicit user authorization.
