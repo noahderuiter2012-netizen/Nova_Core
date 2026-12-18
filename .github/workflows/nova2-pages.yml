@@ -1,0 +1,46 @@
+name: NOVA 2.0 web preview
+
+on:
+  push:
+    branches: [nova-2.0-foundation]
+    paths:
+      - "nova2/frontend/**"
+      - ".github/workflows/nova2-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: nova-pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nova2/frontend
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Build NOVA web
+        run: npm run build
+      - name: Upload web preview
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: nova2/frontend/dist
+      - name: Publish web preview
+        id: deployment
+        uses: actions/deploy-pages@v4
