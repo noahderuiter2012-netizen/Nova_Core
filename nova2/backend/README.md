@@ -33,3 +33,16 @@ All conversation endpoints require a valid Clerk-issued bearer token.
 - `GET /health/capabilities` — report which core services are configured, without exposing credentials.
 
 The chat endpoint includes the latest 30 stored messages as model context. Conversation history is kept account-scoped at the API boundary.
+
+
+## Planning, tools, and explicit memory
+
+- `POST /api/v1/tasks/plan` — create a validated task proposal. Planning does not execute tools.
+- `GET /api/v1/tasks/tools` — list the allowlisted tools and their risk/approval policies.
+- `GET /api/v1/memories` — list the signed-in user's saved memory items.
+- `POST /api/v1/memories` — explicitly save a memory item with `content` and optional `category`.
+- `DELETE /api/v1/memories/{memory_id}` — delete one of the signed-in user's memory items.
+
+The first allowlisted tools are a restricted arithmetic calculator and UTC clock. Tool arguments are schema-validated; arbitrary shell or Python execution is not exposed. Tools marked as requiring approval cannot be invoked by the registry without a future approval flow. The chat context may include up to 30 explicitly saved memory items belonging to the signed-in account.
+
+Apply SQL migrations in order: `migrations/001_initial.sql`, then `migrations/002_memories.sql`. The memory API requires the second migration to be applied.
