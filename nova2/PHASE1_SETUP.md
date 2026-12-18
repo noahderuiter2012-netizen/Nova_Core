@@ -1,27 +1,48 @@
 # Phase 1 — Setup checklist
 
-The code is scaffolded, but the service is not live until external services are provisioned and secrets are configured.
+NOVA is configured local-first. The default AI path uses Ollama on a computer you control, so model requests do not require a paid API key. The app is not publicly live until authentication, database, and hosting are configured.
 
-## Required services
-1. Managed PostgreSQL database.
+## Zero-cost local AI
+
+1. Install Ollama from https://ollama.com/download.
+2. Start Ollama on the same computer that runs NOVA's backend.
+3. Download a model that fits the computer's available memory, for example with `ollama pull qwen2.5:3b`.
+4. Set `AI_PROVIDER=ollama`, `AI_BASE_URL=http://127.0.0.1:11434/v1`, and `AI_MODEL=qwen2.5:3b`.
+5. Leave `AI_API_KEY` empty.
+6. Start the NOVA backend and send a chat request.
+
+The Ollama service must be running whenever NOVA needs local inference. A local model does not provide 24/7 cloud availability by itself.
+
+## Optional hosted AI provider
+
+A provider exposing the OpenAI Chat Completions API can be configured with `AI_PROVIDER=openai_compatible`, its base URL, a model name, and a server-side API key. Hosted providers may charge for usage; this is optional and is not required for local development.
+
+## Other required services
+
+For the current authenticated, persistent web app:
+1. PostgreSQL database.
 2. Clerk application for authentication.
-3. An AI provider account and API key.
-4. A cloud container host for the FastAPI API.
+3. A host for the API and frontend.
+
+These services may have free tiers, but their terms and limits can change. Do not enable paid plans or billing for this zero-cost project.
 
 ## Environment
+
 Copy `backend/.env.example` to `backend/.env` and set:
 - `DATABASE_URL`: PostgreSQL async URL.
 - `AUTH_JWKS_URL` and `AUTH_ISSUER`: values from Clerk's JWT configuration.
 - `AUTH_AUDIENCE`: only if the selected Clerk JWT template defines an audience.
-- `AI_API_KEY` and `AI_MODEL`: server-side provider credentials and model identifier.
-- `AI_BASE_URL`: provider's OpenAI-compatible API base URL.
+- `AI_PROVIDER`, `AI_BASE_URL`, and `AI_MODEL`: local Ollama settings by default.
+- `AI_API_KEY`: only for an optional hosted provider; never put it in browser/mobile code.
 
 Never commit `.env` or expose provider credentials in browser/mobile code.
 
 ## Database
-Apply `backend/migrations/001_initial.sql` to the managed PostgreSQL database before enabling chat persistence. The migration is intentionally explicit; the API does not silently create production tables at startup.
+
+Apply `backend/migrations/001_initial.sql` and then `backend/migrations/002_memories.sql` before using persistent chat and memory features. The API does not silently create production tables at startup.
 
 ## Local development
+
 From `nova2/backend`:
 ```bash
 python -m venv .venv
@@ -39,7 +60,9 @@ The authenticated chat endpoint is `POST /api/v1/chat` with a Clerk-issued beare
 A conversation can be continued by passing its returned `conversation_id`.
 
 ## Current limitations
-- Clerk and AI credentials must be provisioned; no credentials are included.
-- The SQL migration must be applied before chat requests can persist.
+
+- Local AI requires a compatible computer with Ollama and the selected model installed.
+- Clerk and database configuration are still required for the current authenticated, persistent chat API.
+- A local Ollama instance is not an internet-hosted 24/7 service.
 - Streaming, rate limiting, account export/deletion, and provider-specific usage controls remain follow-up work.
 - Voice capture and on-device wake-word detection belong in the client apps; no always-on microphone service is included in this backend phase.
