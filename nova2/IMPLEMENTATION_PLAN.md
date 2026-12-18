@@ -85,6 +85,10 @@
 
 ## Phase 7 — Local compute and clients
 - [x] Initial responsive web client foundation (not yet production-ready).
+- [x] Research and document the Android local-AI integration path in [ANDROID_LOCAL_AI.md](./ANDROID_LOCAL_AI.md).
+- [ ] Check WebGPU support on the target Android browser.
+- [ ] Build and test a LiteRT-LM local inference prototype (WebGPU first; native Kotlin CPU fallback).
+- [ ] Connect the local inference client to NOVA through a narrow authenticated interface.
 - [ ] Build the local worker enrollment protocol.
 - Use outbound authenticated connections and revocable device credentials.
 - Add job capability matching and cloud fallback.
