@@ -55,10 +55,10 @@ async def send_message(
     history_result = await session.execute(
         select(Message)
         .where(Message.conversation_id == conversation.id)
-        .order_by(Message.created_at.asc())
+        .order_by(Message.created_at.desc(), Message.id.desc())
         .limit(30)
     )
-    history = history_result.scalars().all()
+    history = list(reversed(history_result.scalars().all()))
     prompt_messages = [{
         "role": "system",
         "content": (
