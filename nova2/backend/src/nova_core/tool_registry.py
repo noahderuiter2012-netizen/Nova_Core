@@ -7,10 +7,11 @@ available through this registry.
 
 import ast
 import operator
+from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any, Callable
-from datetime import datetime, timezone
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -97,7 +98,7 @@ def calculate(arguments: CalculatorInput) -> dict[str, float]:
 
 
 def current_time(_: EmptyInput) -> dict[str, str]:
-    return {"utc": datetime.now(timezone.utc).isoformat()}
+    return {"utc": datetime.now(UTC).isoformat()}
 
 
 class ToolRegistry:
