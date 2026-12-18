@@ -1,4 +1,5 @@
 import pytest
+from pydantic import ValidationError
 from pydantic import BaseModel
 
 from nova_core.tool_registry import (
@@ -53,5 +54,5 @@ def test_registry_invokes_validated_safe_tool() -> None:
 
 
 def test_registry_rejects_extra_tool_arguments() -> None:
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         registry.invoke("calculator", {"expression": "7 * 6", "extra": "not allowed"})
