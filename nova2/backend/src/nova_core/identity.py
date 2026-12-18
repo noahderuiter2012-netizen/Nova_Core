@@ -10,7 +10,7 @@ from functools import lru_cache
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jwt import PyJWKClient, PyJWTError
+from jwt import PyJWKClient
 
 from nova_core.config import settings
 
@@ -30,7 +30,7 @@ def _jwks_client() -> PyJWKClient:
 
 
 def get_current_principal(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),  # noqa: B008
 ) -> Principal:
     if credentials is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required")
@@ -50,7 +50,7 @@ def get_current_principal(
         claims = jwt.decode(credentials.credentials, **decode_args)
         subject = claims.get("sub")
         if not isinstance(subject, str) or not subject:
-            raise PyJWTError("Missing subject")
+            raise jwt.InvalidTokenError("Missing subject")
         return Principal(user_id=subject)
     except Exception as exc:
         # Never return token contents or cryptographic details to the client.
