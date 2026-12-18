@@ -39,13 +39,15 @@ async def capabilities() -> dict[str, object]:
     """Expose configured capabilities without leaking credentials or secret values."""
     provider = settings.ai_provider.strip().lower()
     credentials_ready = provider == "ollama" or bool(settings.ai_api_key)
+    provider_allowed = provider == "ollama" or (
+        provider == "openai_compatible" and not settings.ai_local_only
+    )
     return {
         "service": settings.nova_service_name,
         "ai": {
             "provider": provider,
-            "configured": provider in {"ollama", "openai_compatible"}
-            and credentials_ready
-            and bool(settings.ai_model),
+            "local_only": settings.ai_local_only,
+            "configured": provider_allowed and credentials_ready and bool(settings.ai_model),
         },
         "authentication": {"configured": bool(settings.auth_jwks_url and settings.auth_issuer)},
         "database": {"configured": bool(settings.database_url)},
