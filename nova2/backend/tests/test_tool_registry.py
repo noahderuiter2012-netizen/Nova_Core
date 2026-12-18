@@ -1,6 +1,5 @@
 import pytest
-from pydantic import ValidationError
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from nova_core.tool_registry import (
     CalculatorInput,
