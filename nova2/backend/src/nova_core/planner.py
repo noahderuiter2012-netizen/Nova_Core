@@ -58,8 +58,8 @@ class TaskPlanner:
             "in the summary and user_input_needed rather than inventing a method."
         )
         prompt = (
-            f"Available tools: {json.dumps(catalog)}\\n"
-            f"User request: {request}\\n"
+            f"Available tools: {json.dumps(catalog)}\n"
+            f"User request: {request}\n"
             "Return a JSON object matching the required schema."
         )
         raw = await self.model.reply([
