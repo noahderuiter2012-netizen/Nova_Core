@@ -1,0 +1,26 @@
+name: NOVA 2.0 frontend
+
+on:
+  push:
+    branches: [nova-2.0-foundation]
+    paths:
+      - "nova2/frontend/**"
+      - ".github/workflows/nova2-frontend.yml"
+  pull_request:
+    paths:
+      - "nova2/frontend/**"
+      - ".github/workflows/nova2-frontend.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nova2/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run build
