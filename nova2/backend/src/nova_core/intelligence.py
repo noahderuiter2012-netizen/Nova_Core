@@ -16,12 +16,16 @@ class ChatModel(Protocol):
 
 
 class OpenAICompatibleChat:
-    """Adapter for OpenAI-compatible providers, including local Ollama."""
+    """Adapter for local Ollama and explicitly enabled compatible providers."""
 
     async def reply(self, messages: list[dict[str, str]]) -> str:
         provider = settings.ai_provider.strip().lower()
         if provider not in {"ollama", "openai_compatible"}:
             raise ModelUnavailable(f"Unsupported AI provider: {provider}")
+        if provider != "ollama" and settings.ai_local_only:
+            raise ModelUnavailable(
+                "NOVA is in local-only mode; external AI providers are disabled."
+            )
         if not settings.ai_model:
             raise ModelUnavailable("AI model is not configured")
         if provider == "openai_compatible" and not settings.ai_api_key:
