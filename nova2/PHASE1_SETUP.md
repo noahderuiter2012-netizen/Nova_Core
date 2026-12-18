@@ -1,6 +1,6 @@
 # Phase 1 — Setup checklist
 
-NOVA is configured local-first. The default AI path uses Ollama on a computer you control, so model requests do not require a paid API key. The app is not publicly live until authentication, database, and hosting are configured.
+NOVA is configured local-first and local-only by default. External model providers are blocked unless someone deliberately changes `AI_LOCAL_ONLY=false`. The current Ollama path needs a computer you control; the phone-first LiteRT-LM plan is documented in [ANDROID_LOCAL_AI.md](./ANDROID_LOCAL_AI.md). The app is not publicly live until authentication, database, and hosting are configured.
 
 ## Zero-cost local AI
 
@@ -8,14 +8,14 @@ NOVA is configured local-first. The default AI path uses Ollama on a computer yo
 2. Start Ollama on the same computer that runs NOVA's backend.
 3. Download a model that fits the computer's available memory, for example with `ollama pull qwen2.5:3b`.
 4. Set `AI_PROVIDER=ollama`, `AI_BASE_URL=http://127.0.0.1:11434/v1`, and `AI_MODEL=qwen2.5:3b`.
-5. Leave `AI_API_KEY` empty.
+5. Leave `AI_API_KEY` empty and keep `AI_LOCAL_ONLY=true`.
 6. Start the NOVA backend and send a chat request.
 
 The Ollama service must be running whenever NOVA needs local inference. A local model does not provide 24/7 cloud availability by itself.
 
 ## Optional hosted AI provider
 
-A provider exposing the OpenAI Chat Completions API can be configured with `AI_PROVIDER=openai_compatible`, its base URL, a model name, and a server-side API key. Hosted providers may charge for usage; this is optional and is not required for local development.
+A provider exposing the OpenAI Chat Completions API can be configured only after deliberately setting `AI_LOCAL_ONLY=false`, then setting `AI_PROVIDER=openai_compatible`, its base URL, a model name, and a server-side API key. Hosted providers may charge for usage; this mode stays disabled by default and is not needed for NOVA's zero-cost plan.
 
 ## Other required services
 
@@ -32,8 +32,9 @@ Copy `backend/.env.example` to `backend/.env` and set:
 - `DATABASE_URL`: PostgreSQL async URL.
 - `AUTH_JWKS_URL` and `AUTH_ISSUER`: values from Clerk's JWT configuration.
 - `AUTH_AUDIENCE`: only if the selected Clerk JWT template defines an audience.
+- `AI_LOCAL_ONLY`: keep `true` to block all external model-provider requests.
 - `AI_PROVIDER`, `AI_BASE_URL`, and `AI_MODEL`: local Ollama settings by default.
-- `AI_API_KEY`: only for an optional hosted provider; never put it in browser/mobile code.
+- `AI_API_KEY`: leave empty for local Ollama; never put a provider key in browser/mobile code.
 
 Never commit `.env` or expose provider credentials in browser/mobile code.
 
