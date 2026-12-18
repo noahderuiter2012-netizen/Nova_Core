@@ -4,6 +4,14 @@ import { ClerkProvider } from "@clerk/clerk-react";
 import App from "./App";
 import "./styles.css";
 
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, {
+      scope: import.meta.env.BASE_URL,
+    }).catch((error) => console.error("NOVA offline setup failed:", error));
+  });
+}
+
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 function Root() {
