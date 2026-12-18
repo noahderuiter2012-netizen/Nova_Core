@@ -30,3 +30,37 @@
 .local-model-inline span{color:#8da2af;font-size:11px}
 .local-model-inline .signin-button{margin:0;white-space:nowrap}
 @media(max-width:760px){.local-model-inline{align-items:flex-start;flex-direction:column}.local-model-inline .signin-button{width:100%}}
+
+/* Keep the local chat controls inside the visible mobile viewport. */
+.local-shell>.composer{
+  position:fixed;
+  z-index:20;
+  left:50%;
+  bottom:34px;
+  transform:translateX(-50%);
+  width:min(720px,calc(100vw - 30px));
+  margin:0;
+}
+.local-shell>.footnote{
+  position:fixed;
+  z-index:19;
+  left:50%;
+  bottom:9px;
+  transform:translateX(-50%);
+  width:calc(100vw - 24px);
+  text-align:center;
+  pointer-events:none;
+}
+.local-shell>.notice{
+  position:fixed;
+  z-index:21;
+  left:50%;
+  bottom:112px;
+  transform:translateX(-50%);
+  width:min(720px,calc(100vw - 30px));
+}
+@media(max-width:760px){
+  .local-shell>.composer{bottom:38px}
+  .local-shell>.footnote{bottom:10px;font-size:9px}
+  .local-shell>.notice{bottom:116px}
+}
