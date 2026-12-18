@@ -46,3 +46,12 @@ def test_registry_requires_approval_for_side_effect_tools() -> None:
     ))
     with pytest.raises(PermissionError, match="approval"):
         guarded.invoke("send_message", {})
+
+
+def test_registry_invokes_validated_safe_tool() -> None:
+    assert registry.invoke("calculator", {"expression": "7 * 6"}) == {"result": 42.0}
+
+
+def test_registry_rejects_extra_tool_arguments() -> None:
+    with pytest.raises(Exception):
+        registry.invoke("calculator", {"expression": "7 * 6", "extra": "not allowed"})
