@@ -5,6 +5,7 @@
 ### Implemented in the foundation branch
 - [x] Isolated `nova2/` foundation on `nova-2.0-foundation`.
 - [x] Local-first AI configuration with Ollama as the no-API-key default.
+- [x] Enforce local-only inference by default; external model providers are blocked unless explicitly enabled.
 - [x] OpenAI-compatible adapter supports local Ollama and optional hosted providers.
 - [x] FastAPI service with liveness/readiness endpoints.
 - [x] Async SQLAlchemy database session layer and initial account/conversation/message models.
