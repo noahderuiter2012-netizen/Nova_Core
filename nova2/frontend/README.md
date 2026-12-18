@@ -24,6 +24,8 @@ The backend must be running and configured with the matching Clerk issuer/JWKS s
 - Clerk sign-in and account session.
 - Send messages to the authenticated NOVA chat API.
 - Load recent conversations and reopen their message history.
+- Switch to task-planning mode to request a structured, validated plan (plans do not execute actions).
+- View, explicitly save, and delete account-scoped memory items.
 - Preview shell when Clerk is not configured.
 
 Voice capture, tool execution, project management, and live deployment are not implemented yet.
