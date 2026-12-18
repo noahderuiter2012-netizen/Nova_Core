@@ -21,7 +21,8 @@ class Settings(BaseSettings):
     auth_issuer: str = ""
     auth_audience: str = ""
 
-    # Local-first default: Ollama exposes an OpenAI-compatible endpoint without an API key.
+    # Local-only is the safe default: no hosted model calls unless explicitly enabled.
+    ai_local_only: bool = True
     ai_provider: str = "ollama"
     ai_base_url: str = "http://127.0.0.1:11434/v1"
     ai_api_key: str = ""
