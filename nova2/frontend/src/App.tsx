@@ -133,13 +133,57 @@ function Workspace() {
         setMessages(current => [...current, { role: "assistant", content: summary }]);
         setPlanning(false);
       } else {
-        const result = await request("/chat", {
+        const token = await auth.getToken();
+        if (!token) throw new Error("Please sign in to use NOVA.");
+        const response = await fetch(`${API}/chat/stream`, {
           method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
           body: JSON.stringify({ message: text, conversation_id: conversationId }),
         });
-        setConversationId(result.conversation_id);
-        setMessages(current => [...current, { role: "assistant", content: result.reply }]);
-        await loadConversations();
+        if (!response.ok) {
+          const payload = await response.json().catch(() => ({}));
+          throw new Error(payload.detail || `NOVA API error (${response.status})`);
+        }
+        if (!response.body) throw new Error("This browser does not support streamed responses.");
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let streamFailed = false;
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const events = buffer.split("\\n\\n");
+          buffer = events.pop() || "";
+          for (const event of events) {
+            const line = event.split("\\n").find(part => part.startsWith("data:"));
+            if (!line) continue;
+            const payload = JSON.parse(line.slice(5).trim());
+            if (payload.type === "meta") {
+              setConversationId(payload.conversation_id);
+              setMessages(current => [...current, { role: "assistant", content: "" }]);
+            } else if (payload.type === "delta") {
+              setMessages(current => {
+                if (!current.length || current[current.length - 1].role !== "assistant") return current;
+                const last = current[current.length - 1];
+                return [...current.slice(0, -1), { ...last, content: last.content + payload.text }];
+              });
+            } else if (payload.type === "error") {
+              streamFailed = true;
+              setMessages(current => {
+                if (!current.length || current[current.length - 1].role !== "assistant") {
+                  return [...current, { role: "assistant", content: `I couldn't respond: ${payload.detail}` }];
+                }
+                const last = current[current.length - 1];
+                return [...current.slice(0, -1), {
+                  ...last,
+                  content: last.content ? `${last.content}\\n\\n[Stream interrupted: ${payload.detail}]` : `I couldn't respond: ${payload.detail}`,
+                }];
+              });
+            }
+          }
+        }
+        if (!streamFailed) await loadConversations();
       }
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "NOVA could not complete the request.");
