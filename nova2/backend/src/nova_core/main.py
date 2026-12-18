@@ -1,7 +1,9 @@
 """NOVA 2.0 API entry point."""
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
+from nova_core.chat import router as chat_router
 from nova_core.config import settings
 
 app = FastAPI(
@@ -10,14 +12,22 @@ app = FastAPI(
     description="Cloud-first personal AI platform API.",
 )
 
+origins = [origin.strip() for origin in settings.nova_allowed_origins.split(",") if origin.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+app.include_router(chat_router, prefix=settings.nova_api_prefix)
+
 
 @app.get("/health/live", tags=["health"])
 async def liveness() -> dict[str, str]:
-    """Confirm that the API process is alive."""
     return {"status": "alive", "service": settings.nova_service_name}
 
 
 @app.get("/health/ready", tags=["health"])
 async def readiness() -> dict[str, str]:
-    """Basic readiness endpoint; dependency checks will be added with Phase 1 persistence."""
     return {"status": "ready", "environment": settings.nova_env}
