@@ -38,9 +38,17 @@ async def liveness() -> dict[str, str]:
 async def capabilities() -> dict[str, object]:
     """Expose configured capabilities without leaking credentials or secret values."""
     provider = settings.ai_provider.strip().lower()
-    credentials_ready = provider == "ollama" or bool(settings.ai_api_key)
+    credentials_ready = (
+        provider == "ollama"
+        or (provider == "openai_compatible" and bool(settings.ai_api_key))
+        or (
+            provider == "cloudflare_workers_ai"
+            and bool(settings.ai_api_key and settings.ai_account_id)
+        )
+    )
     provider_allowed = provider == "ollama" or (
-        provider == "openai_compatible" and not settings.ai_local_only
+        provider in {"openai_compatible", "cloudflare_workers_ai"}
+        and not settings.ai_local_only
     )
     return {
         "service": settings.nova_service_name,
