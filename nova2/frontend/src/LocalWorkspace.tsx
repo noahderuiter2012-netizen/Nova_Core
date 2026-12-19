@@ -167,9 +167,9 @@ export default function LocalWorkspace() {
   return (
     <main className="app-shell preview-shell local-shell">
       <header className="topbar">
-        <span className="wordmark"><span className="brand-dot" />NOVA</span>
+        <div className="topbar-brand"><span className="wordmark"><span className="brand-dot" />NOVA</span><span className="brand-caption">PERSONAL INTELLIGENCE</span></div>
         <div className="topbar-right">
-          <span className="connection"><i /> ON-DEVICE MODE</span>
+          <span className="connection"><i /> <span>ON-DEVICE</span></span>
           <button className="local-clear" onClick={clearChat} disabled={!messages.length || busy} aria-label="Clear conversation"><Trash2 size={15} /></button>
         </div>
       </header>
@@ -177,32 +177,29 @@ export default function LocalWorkspace() {
       {messages.length === 0 ? (
         <section className="main-stage">
           <div className="welcome">
-            <div className="orb-wrap" aria-label="NOVA energy core">
-              <div className="orb-ring ring-one" /><div className="orb-ring ring-two" /><div className="orb-ring ring-three" /><div className="orb-glow" />
-              <div className="orb"><div className="orb-highlight" /></div>
-            </div>
+            <div className="orb-wrap" aria-label="NOVA energy core"><div className="orb-aura" /><div className="orb-ring ring-one" /><div className="orb-ring ring-two" /><div className="orb-ring ring-three" /><div className="orb-glow" /><div className="orb"><div className="orb-highlight" /><div className="orb-coreline" /></div><span className="orb-node node-one" /><span className="orb-node node-two" /><span className="orb-node node-three" /></div>
             <div className="welcome-copy">
-              <div className="eyebrow"><Sparkles size={12} /> PERSONAL AI SYSTEM</div>
-              <h1>Let's bring NOVA online.</h1>
-              <p>Your first NOVA model runs directly on this device.</p>
+              <div className="eyebrow"><span className="eyebrow-line" /> YOUR PERSONAL AI <span className="eyebrow-line" /></div>
+              <h1>A clearer way to think.</h1>
+              <p>Meet NOVA. Your personal intelligence, taking shape.</p>
             </div>
             <div className="local-model-panel">
-              <div className="local-model-title"><Cpu size={15} /> LOCAL AI · QWEN 0.5B</div>
+              <div className="local-model-heading"><div className="local-model-icon"><Cpu size={16} /></div><div><div className="local-model-title">ON-DEVICE INTELLIGENCE</div><span className="local-model-subtitle">Qwen 2.5 · 0.5B parameters</span></div><span className="model-indicator" /></div>
               <p>{status}</p>
               {loading && <div className="model-progress"><span style={{ width: `${progress}%` }} /></div>}
               <button className="signin-button" onClick={() => void loadModel()} disabled={loading || ready}>
                 {loading ? `Preparing NOVA · ${progress}%` : ready ? "NOVA is ready" : "Load NOVA's AI model"}
               </button>
-              <span>First setup downloads roughly 1 GB. Use Wi-Fi and keep this page open. After loading, responses are generated on your device.</span>
+              <span className="model-footnote">Private by design. No API key required. Initial download is approximately 1 GB.</span>
             </div>
           </div>
         </section>
       ) : (
         <section className="main-stage">
-          <div className="chat-scroll"><div className="chat-content">
+          <div className="conversation-topline"><span className="conversation-orb"><span /></span><div><strong>NOVA</strong><small>{busy ? "PROCESSING YOUR MESSAGE" : "ON-DEVICE ASSISTANT"}</small></div></div><div className="chat-scroll"><div className="chat-content">
             {messages.map((message, index) => (
               <article key={index} className={`message message-${message.role}`}>
-                {message.role === "assistant" && <span className="assistant-mark"><Sparkles size={14} /></span>}
+                {message.role === "assistant" && <span className="assistant-mark"><span className="assistant-mark-core" /></span>}
                 <div className="message-body">{message.content || (busy ? " " : "")}</div>
               </article>
             ))}
