@@ -123,3 +123,36 @@ async def test_ollama_streams_text_chunks_without_api_key(monkeypatch):
     assert client.call[1] == "http://127.0.0.1:11434/v1/chat/completions"
     assert client.call[2]["headers"] == {}
     assert client.call[2]["json"]["stream"] is True
+
+@pytest.mark.asyncio
+async def test_cloudflare_workers_ai_uses_account_scoped_endpoint(monkeypatch):
+    client = FakeClient()
+    monkeypatch.setattr("nova_core.intelligence.httpx.AsyncClient", lambda **kwargs: client)
+    monkeypatch.setattr(settings, "ai_local_only", False)
+    monkeypatch.setattr(settings, "ai_provider", "cloudflare_workers_ai")
+    monkeypatch.setattr(settings, "ai_account_id", "account-123")
+    monkeypatch.setattr(settings, "ai_api_key", "server-secret")
+    monkeypatch.setattr(settings, "ai_model", "@cf/google/gemma-4-26b-a4b-it")
+
+    answer = await OpenAICompatibleChat().reply([{"role": "user", "content": "Hello"}])
+
+    assert answer == "Hello from local NOVA"
+    call = client.post.await_args
+    assert call.args[0] == (
+        "https://api.cloudflare.com/client/v4/accounts/"
+        "account-123/ai/v1/chat/completions"
+    )
+    assert call.kwargs["headers"] == {"Authorization": "Bearer server-secret"}
+
+
+@pytest.mark.asyncio
+async def test_cloudflare_workers_ai_requires_account_and_token(monkeypatch):
+    monkeypatch.setattr(settings, "ai_local_only", False)
+    monkeypatch.setattr(settings, "ai_provider", "cloudflare_workers_ai")
+    monkeypatch.setattr(settings, "ai_account_id", "")
+    monkeypatch.setattr(settings, "ai_api_key", "server-secret")
+    monkeypatch.setattr(settings, "ai_model", "@cf/google/gemma-4-26b-a4b-it")
+
+    with pytest.raises(ModelUnavailable, match="account ID"):
+        await OpenAICompatibleChat().reply([{"role": "user", "content": "Hello"}])
+
