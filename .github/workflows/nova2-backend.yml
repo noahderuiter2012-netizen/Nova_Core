@@ -6,6 +6,7 @@ on:
     paths:
       - "nova2/backend/**"
       - ".github/workflows/nova2-backend.yml"
+  workflow_dispatch:
   pull_request:
     paths:
       - "nova2/backend/**"
