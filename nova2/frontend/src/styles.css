@@ -64,3 +64,90 @@
   .local-shell>.footnote{bottom:10px;font-size:9px}
   .local-shell>.notice{bottom:116px}
 }
+
+/* NOVA visual refinement — luminous, restrained and mobile-first */
+:root{--cyan:#72e5ff;--cyan-soft:rgba(114,229,255,.13);--ink:#050a10}
+body{background:#050a10}
+.local-shell{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 34%,rgba(13,49,66,.42) 0%,rgba(7,18,27,.28) 34%,#050a10 76%)}
+.local-shell:before,.local-shell:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+.local-shell:before{opacity:.24;background-image:radial-gradient(1px 1px at 12% 18%,#b5f3ff 50%,transparent 100%),radial-gradient(1px 1px at 82% 23%,#b5f3ff 50%,transparent 100%),radial-gradient(1px 1px at 69% 72%,#b5f3ff 50%,transparent 100%),radial-gradient(1px 1px at 24% 78%,#b5f3ff 50%,transparent 100%),radial-gradient(1px 1px at 91% 61%,#b5f3ff 50%,transparent 100%);background-size:380px 330px}
+.local-shell:after{background:radial-gradient(ellipse at 50% 100%,rgba(24,118,151,.09),transparent 52%)}
+.local-shell .topbar{height:70px;padding:0 clamp(18px,4vw,54px);border-bottom-color:rgba(135,205,228,.09);background:rgba(5,10,16,.68);backdrop-filter:blur(18px)}
+.topbar-brand{display:flex;align-items:center;gap:16px}
+.local-shell .wordmark{font-size:14px;letter-spacing:.34em}
+.brand-caption{padding-left:15px;border-left:1px solid rgba(160,205,220,.15);font:9px "DM Mono",monospace;letter-spacing:.16em;color:#627d8b}
+.local-shell .connection{padding:8px 11px;border:1px solid rgba(103,216,164,.13);border-radius:99px;background:rgba(103,216,164,.045);font-size:9px;letter-spacing:.13em;color:#9bb8b4}
+.local-shell .connection i{width:5px;height:5px}
+.local-shell .local-clear{width:34px;height:34px;border-radius:9px;border-color:rgba(160,190,210,.1)}
+.local-shell .main-stage{min-height:calc(100vh - 70px);padding:24px 24px 20px}
+.local-shell .welcome{width:min(680px,100%);padding:0 0 42px;gap:0}
+.local-shell .orb-wrap{width:260px;height:260px;margin:0 0 13px}
+.local-shell .orb{width:108px;height:108px;box-shadow:0 0 20px rgba(67,211,255,.72),0 0 72px rgba(35,180,235,.35),0 0 130px rgba(35,180,235,.13),inset -13px -15px 24px rgba(0,8,18,.72),inset 5px 5px 14px rgba(255,255,255,.62)}
+.orb-aura{position:absolute;width:220px;height:220px;border-radius:50%;border:1px solid rgba(104,224,255,.045);box-shadow:inset 0 0 45px rgba(70,199,237,.035),0 0 55px rgba(70,199,237,.035)}
+.orb-coreline{position:absolute;inset:23px;border:1px solid rgba(227,252,255,.15);border-radius:50%;transform:rotateX(65deg) rotateZ(-20deg)}
+.orb-node{position:absolute;width:4px;height:4px;border-radius:50%;background:#aaf3ff;box-shadow:0 0 10px 2px rgba(93,220,255,.7)}
+.node-one{top:48px;left:63px}.node-two{right:42px;top:118px;width:3px;height:3px}.node-three{bottom:47px;left:79px;width:3px;height:3px}
+.local-shell .orb-ring{border-color:rgba(87,211,255,.21)}
+.local-shell .ring-two{border-color:rgba(87,211,255,.12)}
+.local-shell .ring-three{border-color:rgba(140,229,255,.15)}
+.local-shell .orb-glow{width:165px;height:165px;background:rgba(37,185,235,.13);filter:blur(48px)}
+.local-shell .welcome-copy{margin-top:-2px}
+.local-shell .welcome-copy .eyebrow{gap:11px;font-size:9px;letter-spacing:.23em;color:#83dff5}
+.eyebrow-line{width:22px;height:1px;background:linear-gradient(90deg,transparent,rgba(114,229,255,.5))}
+.eyebrow-line:last-child{transform:rotate(180deg)}
+.local-shell .welcome-copy h1{margin:17px 0 10px;font-size:clamp(29px,4vw,40px);font-weight:400;letter-spacing:-.055em;color:#f0f8fc}
+.local-shell .welcome-copy p{font-size:13px;color:#8095a3;letter-spacing:.01em}
+.local-model-panel{width:min(410px,calc(100vw - 42px));margin-top:30px;padding:17px 18px 15px;align-items:stretch;gap:12px;border:1px solid rgba(129,207,230,.14);border-radius:14px;background:linear-gradient(145deg,rgba(19,35,46,.78),rgba(8,17,25,.82));box-shadow:0 18px 60px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.035);backdrop-filter:blur(16px)}
+.local-model-heading{display:flex;align-items:center;gap:11px;text-align:left}
+.local-model-icon{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(114,229,255,.16);border-radius:10px;background:rgba(114,229,255,.07);color:#89eaff}
+.local-model-heading>div:nth-child(2){min-width:0}
+.local-model-title{font:9px "DM Mono",monospace;letter-spacing:.12em;color:#b9dbe5}
+.local-model-subtitle{display:block;margin-top:4px;font-size:10px;color:#718995}
+.model-indicator{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#d2a967;box-shadow:0 0 10px rgba(210,169,103,.35)}
+.local-model-panel>p{font-size:11px;color:#9aafb9;text-align:left}
+.local-model-panel .signin-button{width:100%;margin:1px 0 0;padding:12px 16px;border-radius:9px;background:linear-gradient(110deg,rgba(71,192,226,.2),rgba(77,161,205,.12));border:1px solid rgba(114,229,255,.27);color:#d2f7ff;font-size:12px;letter-spacing:.01em;transition:background .2s,border-color .2s,transform .2s}
+.local-model-panel .signin-button:not(:disabled):hover{background:rgba(83,211,249,.2);border-color:rgba(114,229,255,.52);transform:translateY(-1px)}
+.local-model-panel .signin-button:disabled{opacity:.7}
+.local-model-panel .model-footnote{font-size:9px;color:#6f8490;text-align:center;line-height:1.5}
+.local-shell .model-progress{height:3px;background:rgba(255,255,255,.07)}
+.local-shell .model-progress span{background:linear-gradient(90deg,#3ebfe7,#b1f5ff);box-shadow:0 0 14px rgba(98,223,255,.55)}
+.local-shell>.footnote{font:9px "DM Mono",monospace;letter-spacing:.035em;color:#526773}
+.local-shell>.composer{border:1px solid rgba(126,192,215,.19);border-radius:15px;background:rgba(11,21,30,.94);box-shadow:0 18px 65px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.035);backdrop-filter:blur(22px);padding:14px 15px 11px}
+.local-shell .composer:focus-within{border-color:rgba(114,229,255,.4);box-shadow:0 18px 65px rgba(0,0,0,.35),0 0 0 3px rgba(114,229,255,.035)}
+.local-shell .composer textarea{font-size:13px;line-height:1.6}
+.local-shell .mode-toggle{border-radius:8px;border-color:rgba(141,185,203,.13);padding:7px 9px;font-size:10px}
+.local-shell .send-button{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#a4efff,#53c8ed);box-shadow:0 3px 14px rgba(75,197,233,.2)}
+.local-shell .chat-scroll{width:min(780px,100%);padding:26px 0 120px}
+.conversation-topline{display:flex;align-items:center;gap:10px;padding:0 0 18px;margin-bottom:12px;border-bottom:1px solid rgba(135,205,228,.09)}
+.conversation-topline>div{display:flex;flex-direction:column;gap:3px}
+.conversation-topline strong{font-size:11px;font-weight:600;letter-spacing:.16em;color:#d9edf4}
+.conversation-topline small{font:8px "DM Mono",monospace;letter-spacing:.12em;color:#718995}
+.conversation-orb{width:25px;height:25px;display:grid;place-items:center;border:1px solid rgba(114,229,255,.25);border-radius:50%;box-shadow:0 0 17px rgba(114,229,255,.12)}
+.conversation-orb span,.assistant-mark-core{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,#70ddff 40%,#087eae 100%);box-shadow:0 0 10px rgba(98,223,255,.65)}
+.local-shell .chat-content{gap:23px}
+.local-shell .message{font-size:13px;line-height:1.8}
+.local-shell .message-user{border:1px solid rgba(114,229,255,.13);border-radius:14px 14px 4px 14px;background:linear-gradient(135deg,rgba(22,51,65,.82),rgba(13,31,42,.9));padding:12px 16px;color:#e6f5fa}
+.local-shell .message-assistant{color:#d7e5eb}
+.local-shell .assistant-mark{display:grid;place-items:center;width:22px;height:22px;margin-top:3px;border:1px solid rgba(114,229,255,.18);border-radius:50%;flex:0 0 auto}
+.assistant-mark-core{width:7px;height:7px}
+.local-shell .thinking{font-size:9px;letter-spacing:.12em;color:#86d9ed}
+.local-shell .notice{border-radius:10px;background:rgba(69,43,22,.55);border-color:rgba(255,186,111,.18);backdrop-filter:blur(12px)}
+@media(max-width:760px){
+ .local-shell .topbar{height:60px;padding:0 16px}
+ .brand-caption{font-size:7px;letter-spacing:.1em;padding-left:10px}
+ .local-shell .connection{padding:7px 8px;font-size:8px}
+ .local-shell .main-stage{min-height:calc(100vh - 60px);padding:12px 15px 12px}
+ .local-shell .welcome{padding:0 0 35px}
+ .local-shell .orb-wrap{width:218px;height:218px;margin-bottom:5px}
+ .local-shell .orb{width:94px;height:94px}
+ .orb-aura{width:190px;height:190px}
+ .local-shell .welcome-copy h1{font-size:30px;margin-top:14px}
+ .local-shell .welcome-copy p{font-size:12px}
+ .local-model-panel{margin-top:24px;padding:15px}
+ .local-shell>.composer{bottom:35px;width:calc(100vw - 24px);padding:11px 12px 9px}
+ .local-shell>.footnote{bottom:8px;font-size:8px}
+ .local-shell>.notice{bottom:115px;width:calc(100vw - 24px)}
+ .local-shell .chat-scroll{padding:18px 0 140px}
+ .local-shell .message{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.orb-node,.orb-coreline{animation:none!important}}
