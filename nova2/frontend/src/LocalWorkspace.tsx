@@ -112,9 +112,19 @@ export default function LocalWorkspace() {
     setNotice("");
 
     try {
+      let searchContext = "";
+      if (searchEnabled) {
+        setStatus("Searching Wikipedia...");
+        searchContext = await searchKnowledge(text);
+        setStatus("NOVA is ready on this device");
+      }
       const stream = await engine.chat.completions.create({
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
+          ...(searchContext ? [{
+            role: "system" as const,
+            content: "The user explicitly enabled Wikipedia search. Use the retrieved snippets as source material, cite the supplied page URLs, and distinguish retrieved facts from your built-in knowledge. If the results are insufficient, say so.\\n" + searchContext,
+          }] : []),
           ...history.map((item) => ({ role: item.role, content: item.content })),
         ],
         temperature: 0.7,
