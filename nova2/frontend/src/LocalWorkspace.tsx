@@ -138,7 +138,7 @@ export default function LocalWorkspace() {
           {
             role: "system",
             content: searchContext
-              ? SYSTEM_PROMPT + "\\n\\nWIKIPEDIA SEARCH CONTEXT: The user explicitly enabled Wikipedia search. Use the retrieved snippets as source material, cite the supplied page URLs, and distinguish retrieved facts from your built-in knowledge. If the results are insufficient, say so.\\n" + searchContext
+              ? SYSTEM_PROMPT + "\n\nWIKIPEDIA RESEARCH CONTEXT: An automatic lookup was triggered by the user request. Use these article extracts as source material, cite the supplied page URLs, and distinguish retrieved facts from your built-in knowledge. Wikipedia is not a live news feed. If the results are insufficient, say so.\n" + searchContext
               : SYSTEM_PROMPT,
           },
           ...history.map((item) => ({ role: item.role, content: item.content })),
