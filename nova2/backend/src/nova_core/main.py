@@ -1,18 +1,19 @@
 """NOVA 2.0 API entry point."""
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from nova_core.chat import router as chat_router
 from nova_core.config import settings
 from nova_core.conversations import router as conversations_router
+from nova_core.db import check_database
 from nova_core.memories import router as memories_router
 from nova_core.tasks import router as tasks_router
 
 app = FastAPI(
     title="NOVA Core",
     version="2.0.0",
-    description="Local-first personal AI platform API.",
+    description="Cloud-first personal AI platform API.",
 )
 
 origins = [origin.strip() for origin in settings.nova_allowed_origins.split(",") if origin.strip()]
@@ -58,11 +59,21 @@ async def capabilities() -> dict[str, object]:
             "configured": provider_allowed and credentials_ready and bool(settings.ai_model),
         },
         "authentication": {"configured": bool(settings.auth_jwks_url and settings.auth_issuer)},
-        "database": {"configured": bool(settings.database_url)},
-        "features": ["chat", "conversation_history", "task_planning", "tool_registry", "guarded_tool_invocation", "explicit_memory"],
+        "database": {"configured": bool(settings.database_url.strip())},
+        "features": [
+            "chat",
+            "conversation_history",
+            "task_planning",
+            "tool_registry",
+            "guarded_tool_invocation",
+            "explicit_memory",
+        ],
     }
 
 
 @app.get("/health/ready", tags=["health"])
 async def readiness() -> dict[str, str]:
+    """Report ready only when the persistent database is reachable."""
+    if not await check_database():
+        raise HTTPException(status_code=503, detail="NOVA database is not configured or unavailable")
     return {"status": "ready", "environment": settings.nova_env}
