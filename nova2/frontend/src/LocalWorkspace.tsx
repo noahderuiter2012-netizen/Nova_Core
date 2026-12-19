@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import type { MLCEngine } from "@mlc-ai/web-llm";
-import { ArrowUp, Cpu, Search, Sparkles, Trash2 } from "lucide-react";
+import { ArrowUp, Cpu, Trash2 } from "lucide-react";
 
 const MODEL_ID = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
 const HISTORY_KEY = "nova.local.chat.v1";
@@ -10,10 +10,10 @@ type LocalMessage = { role: "user" | "assistant"; content: string };
 const SYSTEM_PROMPT = [
   "IDENTITY: You are NOVA, the user's personal AI assistant. You are an early, on-device prototype, not a cloud superintelligence.",
   "PERSONALITY: Be composed, capable, concise, observant, respectful, and quietly witty. Take initiative when it is useful. Explain complex things clearly.",
-  "CURRENT CAPABILITIES: You can answer using the knowledge in your small local language model, reason through simple questions, help draft and rewrite text, explain concepts, brainstorm, and work with the messages in this conversation.",
+  "CURRENT CAPABILITIES: You can answer using the knowledge in your small local language model, reason through simple questions, help draft and rewrite text, explain concepts, brainstorm, and look up relevant encyclopedia information on Wikipedia when a request calls for research. You cannot claim to have capabilities or tools that are not connected.",
   "MEMORY: The app saves the recent chat transcript in this browser on this device. You can use messages included in the current conversation context. You do not have a separate long-term personal memory database yet, and you cannot see chats from other devices.",
-  "LIMITATIONS: You do not currently have live internet access, web search, news feeds, external databases, location access, microphone access, file access, or control over other apps or the phone. You cannot send messages, make calls, change settings, or perform background tasks.",
-  "ACCURACY: Never pretend to browse, access private data, remember something that is not in the supplied conversation, or perform an action. If asked for current information, explain that you are offline. If you do not know, say so.",
+  "LIMITATIONS: Your only connected online information source is Wikipedia search. You do not have general web search, live news feeds, arbitrary external databases, location access, microphone access, file access, or control over other apps or the phone. You cannot send messages, make calls, change settings, or perform background tasks.",
+  "ACCURACY: Never pretend to browse the general web, access private data, remember something that is not in the supplied conversation, or perform an action. When Wikipedia search results are supplied, use them carefully and cite their page URLs. Wikipedia is not a live news source. If the available information is insufficient or you do not know, say so.",
   "RESPONSE STYLE: Answer the actual question directly. Avoid generic filler such as asking what topic the user wants to explore when they have already given you a task. For capability questions, separate what you can do now from what is planned but not yet available.",
   "You run locally on the user's device. Your responses may be less reliable and less detailed than larger AI systems.",
 ].join(" ");
@@ -43,7 +43,6 @@ export default function LocalWorkspace() {
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState("AI model not loaded");
   const [notice, setNotice] = useState("");
-  const [searchEnabled, setSearchEnabled] = useState(false);
 
   useEffect(() => {
     try {
@@ -83,20 +82,30 @@ export default function LocalWorkspace() {
     }
   }
 
+  function needsKnowledgeLookup(query: string): boolean {
+    return /\b(search|research|look up|find information|investigate|latest|current|recent|today|news|who is|what is|what are|where is|when did|tell me about|information about)\b/i.test(query);
+  }
+
   async function searchKnowledge(query: string): Promise<string> {
-    const url = new URL("https://en.wikipedia.org/w/api.php");
-    url.search = new URLSearchParams({
-      action: "query", list: "search", srsearch: query, format: "json",
-      origin: "*", srlimit: "4",
-    }).toString();
-    const response = await fetch(url.toString(), { headers: { Accept: "application/json" } });
-    if (!response.ok) throw new Error(`Knowledge search failed (${response.status}).`);
+    const searchUrl = new URL("https://en.wikipedia.org/w/api.php");
+    searchUrl.search = new URLSearchParams({ action: "query", list: "search", srsearch: query, format: "json", origin: "*", srlimit: "4" }).toString();
+    const response = await fetch(searchUrl.toString(), { headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error("Wikipedia search failed (" + response.status + ").");
     const data = await response.json();
     const results = data?.query?.search;
-    if (!Array.isArray(results) || results.length === 0) return "No Wikipedia results were found.";
-    return results.map((item: { title: string; snippet: string }) =>
-      `- ${item.title}: ${item.snippet.replace(/<[^>]*>/g, "")} (https://en.wikipedia.org/wiki/${encodeURIComponent(item.title.replace(/ /g, "_"))})`
-    ).join("\\n");
+    if (!Array.isArray(results) || results.length === 0) return "No relevant Wikipedia pages were found.";
+    const pageIds = results.map((item: { pageid: number }) => item.pageid).join("|");
+    const extractUrl = new URL("https://en.wikipedia.org/w/api.php");
+    extractUrl.search = new URLSearchParams({ action: "query", pageids: pageIds, prop: "extracts", exintro: "1", explaintext: "1", format: "json", origin: "*" }).toString();
+    const extractResponse = await fetch(extractUrl.toString(), { headers: { Accept: "application/json" } });
+    if (!extractResponse.ok) throw new Error("Wikipedia article retrieval failed (" + extractResponse.status + ").");
+    const extractData = await extractResponse.json();
+    const pages = extractData?.query?.pages ?? {};
+    return results.map((item: { title: string; pageid: number }) => {
+      const extract = pages[String(item.pageid)]?.extract ?? "No article summary available.";
+      const url = "https://en.wikipedia.org/wiki/" + encodeURIComponent(item.title.replace(/ /g, "_"));
+      return "- " + item.title + ": " + extract.slice(0, 1800) + " Source: " + url;
+    }).join("\n\n");
   }
 
   async function sendMessage(event: FormEvent) {
@@ -113,10 +122,16 @@ export default function LocalWorkspace() {
 
     try {
       let searchContext = "";
-      if (searchEnabled) {
-        setStatus("Searching Wikipedia...");
-        searchContext = await searchKnowledge(text);
-        setStatus("NOVA is ready on this device");
+      if (needsKnowledgeLookup(text)) {
+        setStatus("Looking up relevant knowledge...");
+        try {
+          searchContext = await searchKnowledge(text);
+        } catch (lookupError) {
+          searchContext = "";
+          setNotice(lookupError instanceof Error ? lookupError.message : "Wikipedia lookup failed.");
+        } finally {
+          setStatus("NOVA is ready on this device");
+        }
       }
       const stream = await engine.chat.completions.create({
         messages: [
@@ -219,9 +234,6 @@ export default function LocalWorkspace() {
         <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={onComposerKeyDown}
           placeholder={busy ? "NOVA is responding..." : "Message NOVA..."} rows={1} disabled={busy} />
         <div className="composer-tools">
-          <button type="button" className={`mode-toggle ${searchEnabled ? "mode-active" : ""}`} onClick={() => setSearchEnabled(value => !value)} disabled={busy} aria-pressed={searchEnabled}>
-            <Search size={13} /> {searchEnabled ? "Knowledge search on" : "Search knowledge"}
-          </button>
           <span className="composer-hint"><Cpu size={14} /> Runs on this device</span>
           <button className="send-button" type="submit" disabled={busy || !input.trim()} aria-label="Send message"><ArrowUp size={18} /></button>
         </div>
