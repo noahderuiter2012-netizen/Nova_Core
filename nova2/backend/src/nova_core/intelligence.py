@@ -24,7 +24,8 @@ class OpenAICompatibleChat:
 
     def _request_settings(self) -> tuple[str, dict[str, str]]:
         provider = settings.ai_provider.strip().lower()
-        if provider not in {"ollama", "openai_compatible"}:
+        supported = {"ollama", "openai_compatible", "cloudflare_workers_ai"}
+        if provider not in supported:
             raise ModelUnavailable(f"Unsupported AI provider: {provider}")
         if provider != "ollama" and settings.ai_local_only:
             raise ModelUnavailable(
@@ -32,15 +33,25 @@ class OpenAICompatibleChat:
             )
         if not settings.ai_model:
             raise ModelUnavailable("AI model is not configured")
-        if provider == "openai_compatible" and not settings.ai_api_key:
-            raise ModelUnavailable("AI API key is not configured")
 
-        url = settings.ai_base_url.rstrip("/") + "/chat/completions"
-        headers = (
-            {"Authorization": f"Bearer {settings.ai_api_key}"}
-            if provider == "openai_compatible"
-            else {}
-        )
+        if provider == "cloudflare_workers_ai":
+            if not settings.ai_api_key:
+                raise ModelUnavailable("Cloudflare API token is not configured")
+            if not settings.ai_account_id:
+                raise ModelUnavailable("Cloudflare account ID is not configured")
+            url = (
+                "https://api.cloudflare.com/client/v4/accounts/"
+                f"{settings.ai_account_id}/ai/v1/chat/completions"
+            )
+            headers = {"Authorization": f"Bearer {settings.ai_api_key}"}
+        elif provider == "openai_compatible":
+            if not settings.ai_api_key:
+                raise ModelUnavailable("AI API key is not configured")
+            url = settings.ai_base_url.rstrip("/") + "/chat/completions"
+            headers = {"Authorization": f"Bearer {settings.ai_api_key}"}
+        else:
+            url = settings.ai_base_url.rstrip("/") + "/chat/completions"
+            headers = {}
         return url, headers
 
     async def reply(self, messages: list[dict[str, str]]) -> str:
