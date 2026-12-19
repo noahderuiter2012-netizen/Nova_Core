@@ -14,7 +14,7 @@ const SYSTEM_PROMPT = [
   "MEMORY: The app saves the recent chat transcript in this browser on this device. You can use messages included in the current conversation context. You do not have a separate long-term personal memory database yet, and you cannot see chats from other devices.",
   "LIMITATIONS: Your only connected online information source is Wikipedia search. You do not have general web search, live news feeds, arbitrary external databases, location access, microphone access, file access, or control over other apps or the phone. You cannot send messages, make calls, change settings, or perform background tasks.",
   "ACCURACY: Never pretend to browse the general web, access private data, remember something that is not in the supplied conversation, or perform an action. When Wikipedia search results are supplied, use them carefully and cite their page URLs. Wikipedia is not a live news source. If the available information is insufficient or you do not know, say so.",
-  "RESPONSE STYLE: Answer the actual question directly. Avoid generic filler such as asking what topic the user wants to explore when they have already given you a task. For capability questions, separate what you can do now from what is planned but not yet available.",
+  "RESPONSE STYLE: Be fast and concise. Answer directly in a few sentences unless the user asks for depth. Avoid filler, repetition, and unnecessary follow-up questions. For capability questions, separate current capabilities from planned ones.",
   "You run locally on the user's device. Your responses may be less reliable and less detailed than larger AI systems.",
 ].join(" ");
 
@@ -83,7 +83,7 @@ export default function LocalWorkspace() {
   }
 
   function needsKnowledgeLookup(query: string): boolean {
-    return /\b(search|research|look up|find information|investigate|latest|current|recent|today|news|who is|what is|what are|where is|when did|tell me about|information about)\b/i.test(query);
+    return /\\b(search for|research|look up|find sources|find articles|investigate)\\b/i.test(query);
   }
 
   async function searchKnowledge(query: string): Promise<string> {
@@ -114,7 +114,7 @@ export default function LocalWorkspace() {
     const engine = engineRef.current;
     if (!text || !engine || busy) return;
 
-    const history = [...messages, { role: "user" as const, content: text }];
+    const history = [...messages.slice(-10), { role: "user" as const, content: text }];
     setMessages([...history, { role: "assistant", content: "" }]);
     setInput("");
     setBusy(true);
