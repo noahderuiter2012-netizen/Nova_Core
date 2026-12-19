@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     ai_provider: str = "ollama"
     ai_base_url: str = "http://127.0.0.1:11434/v1"
     ai_api_key: str = ""
+    ai_account_id: str = ""
     ai_model: str = ""
     ai_timeout_seconds: float = 120.0
 
