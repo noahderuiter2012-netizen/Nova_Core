@@ -15,7 +15,8 @@ class Settings(BaseSettings):
     nova_api_prefix: str = "/api/v1"
     nova_allowed_origins: str = "http://localhost:3000"
 
-    database_url: str = "postgresql+asyncpg://nova:nova@localhost:5432/nova"
+    # No pretend local database: persistence is unavailable until configured.
+    database_url: str = ""
 
     auth_jwks_url: str = ""
     auth_issuer: str = ""
