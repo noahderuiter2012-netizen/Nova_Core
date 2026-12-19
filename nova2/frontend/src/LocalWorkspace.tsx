@@ -3,7 +3,7 @@ import type { FormEvent, KeyboardEvent } from "react";
 import type { MLCEngine } from "@mlc-ai/web-llm";
 import { ArrowUp, Cpu, Trash2 } from "lucide-react";
 
-const MODEL_ID = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
+const MODEL_ID = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
 const HISTORY_KEY = "nova.local.chat.v1";
 type LocalMessage = { role: "user" | "assistant"; content: string };
 
@@ -199,7 +199,7 @@ export default function LocalWorkspace() {
               <p>Meet NOVA. Your personal intelligence, taking shape.</p>
             </div>
             <div className="local-model-panel">
-              <div className="local-model-heading"><div className="local-model-icon"><Cpu size={16} /></div><div><div className="local-model-title">ON-DEVICE INTELLIGENCE</div><span className="local-model-subtitle">Qwen 2.5 · 1.5B parameters</span></div><span className="model-indicator" /></div>
+              <div className="local-model-heading"><div className="local-model-icon"><Cpu size={16} /></div><div><div className="local-model-title">ON-DEVICE INTELLIGENCE</div><span className="local-model-subtitle">Qwen 2.5 · 0.5B parameters</span></div><span className="model-indicator" /></div>
               <p>{status}</p>
               {loading && <div className="model-progress"><span style={{ width: `${progress}%` }} /></div>}
               <button className="signin-button" onClick={() => void loadModel()} disabled={loading || ready}>
