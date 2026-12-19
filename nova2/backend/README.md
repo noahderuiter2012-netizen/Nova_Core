@@ -47,3 +47,20 @@ The chat endpoint includes the latest 30 stored messages as model context. Conve
 The first allowlisted tools are a restricted arithmetic calculator and UTC clock. Tool arguments are schema-validated; arbitrary shell or Python execution is not exposed. Tools marked as requiring approval cannot be invoked by the registry without a future approval flow. The chat context may include up to 30 explicitly saved memory items belonging to the signed-in account.
 
 Apply SQL migrations in order: `migrations/001_initial.sql`, then `migrations/002_memories.sql`. The memory API requires the second migration to be applied.
+
+
+## Optional Cloudflare Workers AI provider
+
+The backend supports Cloudflare Workers AI through its OpenAI-compatible Chat Completions endpoint. This keeps inference off the user's phone and keeps the Cloudflare token on the server.
+
+For a zero-spend setup, use the Cloudflare Workers Free plan and monitor the daily 10,000-Neuron allowance. Requests stop when the free allowance or provider capacity is exhausted; NOVA must not silently switch to a paid provider.
+
+Configure these backend environment variables only after the account owner has reviewed the provider's age and account requirements:
+
+- `AI_LOCAL_ONLY=false`
+- `AI_PROVIDER=cloudflare_workers_ai`
+- `AI_ACCOUNT_ID=<Cloudflare account ID>`
+- `AI_API_KEY=<server-side Cloudflare API token>`
+- `AI_MODEL=@cf/google/gemma-4-26b-a4b-it`
+
+Never put `AI_API_KEY` in frontend code, a public repository, or a browser request. Keep `AI_LOCAL_ONLY=true` until the backend is deployed with protected secrets and authentication. The model ID is configurable so it can be changed after benchmarking.
