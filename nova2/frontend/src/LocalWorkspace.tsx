@@ -120,11 +120,12 @@ export default function LocalWorkspace() {
       }
       const stream = await engine.chat.completions.create({
         messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          ...(searchContext ? [{
-            role: "system" as const,
-            content: "The user explicitly enabled Wikipedia search. Use the retrieved snippets as source material, cite the supplied page URLs, and distinguish retrieved facts from your built-in knowledge. If the results are insufficient, say so.\\n" + searchContext,
-          }] : []),
+          {
+            role: "system",
+            content: searchContext
+              ? SYSTEM_PROMPT + "\\n\\nWIKIPEDIA SEARCH CONTEXT: The user explicitly enabled Wikipedia search. Use the retrieved snippets as source material, cite the supplied page URLs, and distinguish retrieved facts from your built-in knowledge. If the results are insufficient, say so.\\n" + searchContext
+              : SYSTEM_PROMPT,
+          },
           ...history.map((item) => ({ role: item.role, content: item.content })),
         ],
         temperature: 0.7,
