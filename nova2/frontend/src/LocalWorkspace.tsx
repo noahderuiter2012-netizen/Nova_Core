@@ -143,8 +143,8 @@ export default function LocalWorkspace() {
           },
           ...history.map((item) => ({ role: item.role, content: item.content })),
         ],
-        temperature: 0.7,
-        max_tokens: 512,
+        temperature: 0.4,
+        max_tokens: 256,
         stream: true,
       });
       let answer = "";
