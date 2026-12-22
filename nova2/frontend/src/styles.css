@@ -198,3 +198,6 @@ body{background:#050a10}
 .guardian-case-copy strong{font-size:11px;font-weight:500;color:#d9e8ef;overflow:hidden;text-overflow:ellipsis}
 .guardian-case-copy span{font-size:10px;color:#728894}
 @media(max-width:760px){.guardian-view{margin:16px auto auto;max-height:calc(100vh - 105px)}.guardian-form{padding:12px}.guardian-form-bottom{align-items:flex-end}.guardian-result-top{flex-direction:column}.guardian-risk{align-self:flex-start}}
+
+.guardian-delete{display:grid;place-items:center;flex:0 0 auto;width:30px;height:30px;border:1px solid rgba(235,130,115,.16);border-radius:7px;background:rgba(235,130,115,.045);color:#d99a91;cursor:pointer}
+.guardian-delete:hover{background:rgba(235,130,115,.12);border-color:rgba(235,130,115,.35)}
