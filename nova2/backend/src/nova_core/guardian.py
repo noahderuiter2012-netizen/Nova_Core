@@ -13,7 +13,7 @@ from typing import Literal
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import DateTime, ForeignKey, String, Text, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -66,13 +66,18 @@ def normalize_public_domain(value: str | None) -> str | None:
     candidate = value.strip()
     if "://" not in candidate:
         candidate = "https://" + candidate
-    parsed = urlsplit(candidate)
-    if parsed.scheme not in {"http", "https"} or parsed.username or parsed.password:
-        raise ValueError("Provide a public domain or an HTTP(S) URL without credentials.")
-    host = parsed.hostname
-    if not host:
-        raise ValueError("A valid domain is required.")
-    host = host.rstrip(".").encode("idna").decode("ascii").lower()
+    try:
+        parsed = urlsplit(candidate)
+        host = parsed.hostname
+        if parsed.scheme not in {"http", "https"} or parsed.username or parsed.password:
+            raise ValueError
+        if parsed.port is not None and not 1 <= parsed.port <= 65535:
+            raise ValueError
+        if not host:
+            raise ValueError
+        host = host.rstrip(".").encode("idna").decode("ascii").lower()
+    except (ValueError, UnicodeError) as exc:
+        raise ValueError("Provide a valid public domain or HTTP(S) URL without credentials.") from exc
     try:
         ipaddress.ip_address(host)
     except ValueError:
@@ -198,3 +203,24 @@ async def list_cases(
         }
         for case in cases
     ]
+
+
+@router.delete("/cases/{case_id}", status_code=204)
+async def delete_case(
+    case_id: UUID,
+    principal: Principal = Depends(get_current_principal),  # noqa: B008
+    session: AsyncSession = Depends(get_session),  # noqa: B008
+) -> Response:
+    """Delete one of the signed-in user's private Guardian cases."""
+    result = await session.execute(
+        select(GuardianCase).where(
+            GuardianCase.id == case_id,
+            GuardianCase.user_id == principal.user_id,
+        )
+    )
+    case = result.scalar_one_or_none()
+    if case is None:
+        raise HTTPException(status_code=404, detail="Guardian case not found")
+    await session.delete(case)
+    await session.commit()
+    return Response(status_code=204)
