@@ -47,5 +47,6 @@ def test_capabilities_reports_configuration_without_secrets() -> None:
         "tool_registry",
         "guarded_tool_invocation",
         "explicit_memory",
+        "guardian_user_submitted_triage",
     ]
     assert "api_key" not in payload

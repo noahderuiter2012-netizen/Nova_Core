@@ -80,7 +80,7 @@
 - [x] Enforce that only read-only tools may run automatically; sensitive tools are blocked.
 - [x] Add restricted calculator and UTC clock tools.
 - [x] Add authenticated, policy-guarded invocation endpoint for allowlisted tools.
-- [ ] Add persistent task state machine and background worker queue.
+- [x] Add an initial Guardian triage endpoint for user-submitted message text and optional public domains.\n- [x] Store Guardian cases with authenticated account scoping and allow users to delete their cases.\n- [x] Add a Guardian workspace to the React client.\n- [ ] Add trusted threat-intelligence source adapters and independently corroborated evidence retrieval.\n- [ ] Add persistent task state machine and background worker queue.
 - [ ] Add action-bound approval records, expiry, and audit history.
 - [ ] Add policy evaluation and action-bound approvals.
 - [ ] Add execution logs, retries, cancellation, and recovery.
@@ -111,7 +111,7 @@
 6. Never enable a paid plan or resource without explicit approval.
 7. Do not describe a provider, model, or deployment as free until its current limits and billing behaviour are verified.
 
-## Phase 8 — Live chat artifacts and generated visuals
+## Guardian capability — first increment\n\nThe first Guardian increment is deliberately limited to user-submitted material. It provides structured AI triage, a private case history, and case deletion. It does not visit submitted domains, fetch live reputation data, scan networks, inspect files, or submit reports. Every assessment is marked not independently verified. The next increment must add approved read-only threat-intelligence feeds, provenance, source freshness, and corroboration before describing any result as verified.\n\n## Phase 8 — Live chat artifacts and generated visuals
 - [x] Define product architecture and safety requirements in [LIVE_CHAT_ARTIFACTS.md](./LIVE_CHAT_ARTIFACTS.md).
 - [ ] Define versioned, typed artifact schemas and server-side validation.
 - [ ] Add artifact events to chat responses and streaming protocol.
