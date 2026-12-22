@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useAuth, SignInButton, UserButton } from "@clerk/clerk-react";
-import { ArrowUp, AudioLines, Brain, Menu, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowUp, AudioLines, Brain, Menu, Plus, ShieldCheck, Sparkles, Trash2, X } from "lucide-react";
 import LocalWorkspace from "./LocalWorkspace";
+import GuardianPanel from "./GuardianPanel";
 
 const API = import.meta.env.VITE_NOVA_API_URL || "http://localhost:8000/api/v1";
 
@@ -23,7 +24,7 @@ function Workspace() {
   const [planning, setPlanning] = useState(false);
   const [notice, setNotice] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [view, setView] = useState<"chat" | "memory">("chat");
+  const [view, setView] = useState<"chat" | "memory" | "guardian">("chat");
 
   async function request(path: string, init: RequestInit = {}) {
     const token = await auth.getToken();
@@ -212,6 +213,9 @@ function Workspace() {
         <button className={`memory-nav ${view === "memory" ? "selected" : ""}`} onClick={() => { setView("memory"); setMenuOpen(false); void loadMemories(); }}>
           <Brain size={15} /> Memory <span>{memories.length}</span>
         </button>
+        <button className={`memory-nav ${view === "guardian" ? "selected" : ""}`} onClick={() => { setView("guardian"); setMenuOpen(false); setNotice(""); }}>
+          <ShieldCheck size={15} /> Guardian
+        </button>
         <div className="side-label">RECENT</div>
         <div className="conversation-list">
           {conversations.map(item => (
@@ -224,7 +228,7 @@ function Workspace() {
       </aside>
 
       <section className="main-stage">
-        {view === "memory" ? (
+        {view === "guardian" ? (\n          <GuardianPanel request={request} signedIn={signedIn} />\n        ) : view === "memory" ? (
           <div className="memory-view">
             <div className="memory-heading"><div className="eyebrow"><Brain size={13} /> PERSONAL MEMORY</div><h1>What NOVA remembers.</h1><p>Only save information you want NOVA to use in future conversations.</p></div>
             <form className="memory-form" onSubmit={saveMemory}>
