@@ -29,3 +29,8 @@ The backend must be running and configured with the matching Clerk issuer/JWKS s
 - Preview shell when Clerk is not configured.
 
 Voice capture, tool execution, project management, and live deployment are not implemented yet.
+
+
+## Guardian workspace
+
+The signed-in web client includes a Guardian workspace for submitting suspicious message text and an optional public domain for preliminary AI triage. The result is clearly marked as not independently verified. It does not browse to submitted domains or submit reports.
