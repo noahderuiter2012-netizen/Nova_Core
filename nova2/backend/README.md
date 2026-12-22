@@ -18,7 +18,7 @@ FastAPI modular monolith for NOVA 2.0.
 - `GET /health/live`
 - `GET /health/ready`
 - `POST /api/v1/guardian/triage` — analyse user-submitted text and an optional public domain; preliminary only.
-- `GET /api/v1/guardian/cases` — list the signed-in user's recent triage cases.
+- `GET /api/v1/guardian/cases` — list the signed-in user's recent triage cases.\n- `DELETE /api/v1/guardian/cases/{case_id}` — delete one of the signed-in user's cases.
 - `POST /api/v1/chat` (Bearer token required)
 
 The chat endpoint expects `{"message":"Hello, Nova"}` and optionally a `conversation_id` to continue a conversation.
