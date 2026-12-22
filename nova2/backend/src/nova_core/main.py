@@ -8,6 +8,7 @@ from nova_core.config import settings
 from nova_core.conversations import router as conversations_router
 from nova_core.db import check_database
 from nova_core.memories import router as memories_router
+from nova_core.guardian import router as guardian_router
 from nova_core.tasks import router as tasks_router
 
 app = FastAPI(
@@ -28,6 +29,7 @@ app.include_router(chat_router, prefix=settings.nova_api_prefix)
 app.include_router(conversations_router, prefix=settings.nova_api_prefix)
 app.include_router(tasks_router, prefix=settings.nova_api_prefix)
 app.include_router(memories_router, prefix=settings.nova_api_prefix)
+app.include_router(guardian_router, prefix=settings.nova_api_prefix)
 
 
 @app.get("/health/live", tags=["health"])
@@ -67,6 +69,7 @@ async def capabilities() -> dict[str, object]:
             "tool_registry",
             "guarded_tool_invocation",
             "explicit_memory",
+            "guardian_user_submitted_triage",
         ],
     }
 
