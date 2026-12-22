@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { AlertTriangle, CheckCircle2, Clock3, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock3, ShieldCheck, Trash2 } from "lucide-react";
 
 type Assessment = {
   assessment: "likely_suspicious" | "inconclusive" | "likely_legitimate";
@@ -48,6 +48,16 @@ export default function GuardianPanel({ request, signedIn }: GuardianPanelProps)
   useEffect(() => {
     if (signedIn) void loadCases();
   }, [signedIn]);
+
+  async function removeCase(id: string) {
+    try {
+      await request(`/guardian/cases/${id}`, { method: "DELETE" });
+      setCases(current => current.filter(item => item.id !== id));
+      if (result?.id === id) setResult(null);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not delete this case.");
+    }
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -140,6 +150,7 @@ export default function GuardianPanel({ request, signedIn }: GuardianPanelProps)
               <span>{verdictLabels[item.assessment.assessment]} · Not independently verified</span>
             </div>
             <span className={`guardian-risk risk-${item.assessment.risk_level}`}>{item.assessment.risk_level}</span>
+            <button className="guardian-delete" onClick={() => void removeCase(item.id)} aria-label="Delete case"><Trash2 size={14} /></button>
           </article>
         ))}
       </section>
