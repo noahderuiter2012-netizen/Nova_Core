@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import DateTime, ForeignKey, String, Text, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import mapped_column
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 
 from nova_core.db import get_session
@@ -33,18 +34,14 @@ class GuardianCase(Base):
 
     __tablename__ = "guardian_cases"
 
-    id = __import__("sqlalchemy").orm.mapped_column(
-        PG_UUID(as_uuid=True), primary_key=True, default=uuid4
-    )
-    user_id = __import__("sqlalchemy").orm.mapped_column(
+    id = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid4)
+    user_id = mapped_column(
         String(255), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
     )
-    submitted_text = __import__("sqlalchemy").orm.mapped_column(Text, nullable=False)
-    submitted_domain = __import__("sqlalchemy").orm.mapped_column(String(253), nullable=True)
-    assessment_json = __import__("sqlalchemy").orm.mapped_column(Text, nullable=False)
-    created_at = __import__("sqlalchemy").orm.mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
+    submitted_text = mapped_column(Text, nullable=False)
+    submitted_domain = mapped_column(String(253), nullable=True)
+    assessment_json = mapped_column(Text, nullable=False)
+    created_at = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
 class TriageRequest(BaseModel):
