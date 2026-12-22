@@ -228,7 +228,9 @@ function Workspace() {
       </aside>
 
       <section className="main-stage">
-        {view === "guardian" ? (\n          <GuardianPanel request={request} signedIn={signedIn} />\n        ) : view === "memory" ? (
+        {view === "guardian" ? (
+          <GuardianPanel request={request} signedIn={signedIn} />
+        ) : view === "memory" ? (
           <div className="memory-view">
             <div className="memory-heading"><div className="eyebrow"><Brain size={13} /> PERSONAL MEMORY</div><h1>What NOVA remembers.</h1><p>Only save information you want NOVA to use in future conversations.</p></div>
             <form className="memory-form" onSubmit={saveMemory}>
