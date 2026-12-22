@@ -11,11 +11,14 @@ FastAPI modular monolith for NOVA 2.0.
 - `identity.py`: Clerk-compatible JWT verification using configured issuer and JWKS.
 - `intelligence.py`: provider-neutral protocol and OpenAI-compatible chat adapter. Local-only mode is enforced by default; hosted providers are blocked unless explicitly enabled.
 - `chat.py`: authenticated conversation endpoint with account ownership checks.
+- `guardian.py`: authenticated, account-scoped triage of user-submitted suspicious material. It does not visit URLs or verify external claims.
 
 ## API
 
 - `GET /health/live`
 - `GET /health/ready`
+- `POST /api/v1/guardian/triage` — analyse user-submitted text and an optional public domain; preliminary only.
+- `GET /api/v1/guardian/cases` — list the signed-in user's recent triage cases.
 - `POST /api/v1/chat` (Bearer token required)
 
 The chat endpoint expects `{"message":"Hello, Nova"}` and optionally a `conversation_id` to continue a conversation.
@@ -46,7 +49,7 @@ The chat endpoint includes the latest 30 stored messages as model context. Conve
 
 The first allowlisted tools are a restricted arithmetic calculator and UTC clock. Tool arguments are schema-validated; arbitrary shell or Python execution is not exposed. Tools marked as requiring approval cannot be invoked by the registry without a future approval flow. The chat context may include up to 30 explicitly saved memory items belonging to the signed-in account.
 
-Apply SQL migrations in order: `migrations/001_initial.sql`, then `migrations/002_memories.sql`. The memory API requires the second migration to be applied.
+Apply SQL migrations in order: `migrations/001_initial.sql`, `migrations/002_memories.sql`, then `migrations/003_guardian_cases.sql`. Guardian case history requires the third migration to be applied.
 
 
 ## Optional Cloudflare Workers AI provider
@@ -64,3 +67,12 @@ Configure these backend environment variables only after the account owner has r
 - `AI_MODEL=@cf/google/gemma-4-26b-a4b-it`
 
 Never put `AI_API_KEY` in frontend code, a public repository, or a browser request. Keep `AI_LOCAL_ONLY=true` until the backend is deployed with protected secrets and authentication. The model ID is configurable so it can be changed after benchmarking.
+
+
+## Guardian triage — initial release
+
+The first Guardian capability accepts suspicious-message text and an optional public domain. It analyses only what the user submits, stores a private account-scoped case, and returns a structured preliminary assessment.
+
+**Important limitations:** this version does not visit or resolve domains, fetch reputation feeds, inspect attachments, or verify claims against external sources. Its assessment is not proof and must not be presented as a confirmed finding. It never submits reports or contacts third parties. Review the result carefully and use the relevant platform's official reporting process when appropriate.
+
+Do not submit passwords, authentication codes, payment details, private messages containing sensitive personal information, or illegal material.
